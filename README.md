@@ -2,7 +2,7 @@
 
 A non-custodial SOL vault on Solana where every outflow of funds needs two signatures: the owner's wallet (Ed25519) and a post-quantum hash-based signature (XMSS) checked on-chain. The vault can also stake from inside, and a separate rescue phrase can move control to a new wallet after a 7-day delay that the owner can cancel.
 
-Live on Solana mainnet: https://safevaultq.com
+Live on Solana mainnet: https://safevaultq.com · X: [@QDog2048](https://x.com/QDog2048)
 
 | | Address |
 |---|---|
