@@ -1,0 +1,77 @@
+---
+import "./theme.css";
+// the two critical files (headings/text, tags): preloaded so the first render has no font swap
+import encodeSans from "@fontsource-variable/encode-sans/files/encode-sans-latin-wdth-normal.woff2?url";
+import azeretMono from "@fontsource-variable/azeret-mono/files/azeret-mono-latin-wght-normal.woff2?url";
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  /** JSON-LD (objects) added on top of Organization and WebSite */
+  jsonLd?: object[];
+  noindex?: boolean;
+  bodyClass?: string;
+}
+const { title, description, path, jsonLd = [], noindex = false, bodyClass = "" } = Astro.props;
+const site = Astro.site?.origin ?? "https://safevaultq.com";
+const canonical = new URL(path, site).href;
+const og = new URL("/d5/og.png", site).href;
+const ld = [
+  { "@context": "https://schema.org", "@type": "Organization", name: "SafeVaultQ", url: new URL("/", site).href, logo: new URL("/d5/favicon.svg", site).href },
+  { "@context": "https://schema.org", "@type": "WebSite", name: "SafeVaultQ", url: new URL("/", site).href },
+  ...jsonLd,
+];
+// Dev-only CSP: Vite injects inline scripts and styles. In production, Astro writes a strict
+// hash-based CSP (security.csp in astro.config.mjs).
+const devCsp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  `connect-src 'self' ${import.meta.env.PUBLIC_QV_RPC ?? "http://127.0.0.1:8899"} ${import.meta.env.PUBLIC_QV_WS ?? "ws://127.0.0.1:8900"} ws://127.0.0.1:4401`,
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+---
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    {import.meta.env.DEV && <meta http-equiv="Content-Security-Policy" content={devCsp} />}
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#060709" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="preload" href={encodeSans} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={azeretMono} as="font" type="font/woff2" crossorigin />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/d5/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/d5/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/d5/apple-touch-icon.png" />
+    <link rel="manifest" href="/d5/site.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SafeVaultQ" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A tree of 256 white points with one chartreuse leaf, and two beams of light meeting at its root." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={og} />
+    {ld.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <slot />
+  </body>
+</html>

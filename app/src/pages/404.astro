@@ -1,0 +1,23 @@
+---
+/** 404 page served by the web server for unknown paths; not indexed. */
+import Layout from "@/variants/d5/Layout.astro";
+import SiteHeader from "@/variants/d5/site/SiteHeader.astro";
+import SiteFooter from "@/variants/d5/site/SiteFooter.astro";
+import { buttonVariants } from "@/variants/d5/ui/button.tsx";
+import { cn } from "cn";
+---
+<Layout title="Page not found | SafeVaultQ" description="This page does not exist. Go back to SafeVaultQ or open the app." path="/404" noindex>
+  <SiteHeader current="/404" />
+  <main id="main" tabindex="-1" class="outline-none">
+    <section class="d5-wrap flex min-h-[70svh] flex-col justify-center pt-28 pb-16">
+      <p class="d5-tag text-muted-foreground">[ 404 ]</p>
+      <h1 class="d5-display mt-5 max-w-[14ch]">This page does not exist</h1>
+      <p class="d5-lead mt-6 max-w-[40ch] text-muted-foreground">Check the address. If a link brought you here, make sure it points to safevaultq.com.</p>
+      <div class="mt-9 flex flex-wrap gap-3">
+        <a href="/" class={buttonVariants({ size: "lg" })}>Go home</a>
+        <a href="/app" class={cn(buttonVariants({ size: "lg", variant: "outline" }))}>Open app</a>
+      </div>
+    </section>
+  </main>
+  <SiteFooter current="/404" />
+</Layout>

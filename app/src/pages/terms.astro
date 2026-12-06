@@ -1,0 +1,105 @@
+---
+/**
+ * Beta terms and privacy (devnet and mainnet versions). Short, honest text.
+ */
+import Layout from "@/variants/d5/Layout.astro";
+import SiteHeader from "@/variants/d5/site/SiteHeader.astro";
+import SiteFooter from "@/variants/d5/site/SiteFooter.astro";
+
+const PATH = "/terms";
+const network = (import.meta.env.PUBLIC_QV_CLUSTER ?? "localnet") as string;
+const programId = import.meta.env.PUBLIC_QV_PROGRAM_ID as string;
+const updated = "6 December 2026";
+
+const MAIN = network === "mainnet";
+const multisig = (import.meta.env.PUBLIC_QV_MULTISIG ?? "") as string;
+
+const betaMain = {
+  id: "beta",
+  title: "A beta on mainnet",
+  body: [
+    `SafeVaultQ runs on Solana mainnet with real SOL. The program address is ${programId}.`,
+    "Its code has not been audited by an outside firm. A bug could lose funds. During the beta, a vault accepts at most 100 SOL, staked SOL included, to limit what anyone can lose.",
+    `The program can still be upgraded, and its fees changed within the hard caps written in the code. Both need 2 of 3 team members through a Squads multisig (${multisig}) and a 7-day delay, visible on Solana, so you can withdraw before a change applies.`,
+    "Fees: a creation fee, a withdrawal fee and a commission on staking rewards, shown in the app before you sign. Solana network fees and account rent come on top.",
+  ],
+};
+const sections: { id: string; title: string; body: string[] }[] = [
+  MAIN ? betaMain : {
+    id: "beta",
+    title: "A beta on devnet",
+    body: [
+      `SafeVaultQ runs on Solana ${network} during this beta. The SOL you use here is test SOL: it is free and has no value. Nothing on this network carries over to mainnet.`,
+      `The program address is ${programId}. Its code has not been audited yet. We may upgrade it, redeploy it or reset the beta, and vaults on devnet can stop working when we do.`,
+      "Fees work as they will on mainnet (creation fee, withdrawal fee, commission on staking rewards), paid in test SOL.",
+    ],
+  },
+  {
+    id: "keys",
+    title: "Your keys stay with you",
+    body: [
+      "The vault is non-custodial. Your wallet key stays in your wallet. Your 24-word phrase is created and used in your browser tab, and it is never sent to us or to anyone else.",
+      MAIN
+        ? "If you lose your 24 words or your wallet, nobody can sign for the vault, including us, unless you set up a rescue phrase. Write your words on paper and keep them offline."
+        : "If you lose the phrase, nobody can sign for the vault, including us. On devnet that only locks test SOL. Treat it as practice for mainnet: write it on paper and keep it offline.",
+      ...(MAIN
+        ? ["A rescue phrase moves the vault to a new wallet after 7 days unless your 24 words cancel the request. Nobody notifies you of a request: if you use one, open the app at least once a week."]
+        : []),
+      "We will never ask for your phrase or your wallet key, by message, email or anywhere else.",
+    ],
+  },
+  {
+    id: "no-warranty",
+    title: "No warranty",
+    body: [
+      MAIN
+        ? "The service is provided as is, without any warranty. It is not financial advice. Staking rewards depend on the validator you choose and are not guaranteed. You are responsible for your keys and for the transactions you sign. Report anything that looks wrong: it helps more than anything else."
+        : "The beta is provided as is, to test the product before mainnet. It is not financial advice and it offers no return. Report anything that looks wrong: it helps more than anything else.",
+    ],
+  },
+  {
+    id: "privacy",
+    title: "Privacy",
+    body: [
+      "There are no accounts, no cookies and no tracking scripts. Our server keeps no access logs.",
+      "Your browser stores only what the app needs on this device: the name of the last wallet you connected, the details of an action you started but did not finish (so it can be sent again exactly), and which one-time keys of your vault are already used. None of it is secret, and none of it leaves your device.",
+      "The site sits behind Cloudflare, which handles every request on its way to us. The quantum scanner and the app read blockchain data through our relay: Helius and Alchemy answer for us, along with mempool.space, Blockstream, CoinGecko and Coinbase for balances and prices. They see our relay, not your IP address. We do not store the addresses you scan.",
+      "Your wallet extension has its own privacy policy.",
+    ],
+  },
+];
+const description = MAIN
+  ? "Read the terms of the SafeVaultQ beta on Solana mainnet: real SOL with a 100 SOL cap per vault, unaudited code, your keys stay with you, and what we do with your data."
+  : "Read the terms of the SafeVaultQ beta on Solana devnet: test SOL only, unaudited code, your keys stay with you, and what we do with your data.";
+const lead = MAIN
+  ? "The short version: this is real SOL on mainnet, the code is not audited yet, vaults are capped at 100 SOL, and your keys never leave you."
+  : "The short version: this is a test on devnet with SOL that has no value, the code is not audited yet, and your keys never leave you.";
+---
+<Layout title="Beta terms and privacy | SafeVaultQ" description={description} path={PATH}>
+  <SiteHeader current={PATH} />
+  <main id="main" tabindex="-1" class="outline-none">
+    <section class="d5-wrap pt-32 pb-20 md:pt-40 md:pb-28">
+      <p class="d5-tag text-muted-foreground">[ Beta · updated {updated} ]</p>
+      <h1 class="d5-display mt-5 max-w-[16ch] text-[clamp(2.4rem,5vw,4.2rem)]!">Beta terms and privacy</h1>
+      <p class="d5-lead mt-6 max-w-[52ch] text-muted-foreground">{lead}</p>
+      <div class="mt-14 grid gap-12 md:mt-20 md:grid-cols-[minmax(0,30%)_1fr] md:gap-16">
+        <nav aria-label="On this page" class="hidden md:block">
+          <ul class="sticky top-28 flex flex-col gap-2 text-sm">
+            {sections.map((s) => <li><a class="d5-footlink" href={`#${s.id}`}>{s.title}</a></li>)}
+          </ul>
+        </nav>
+        <div class="flex min-w-0 max-w-[68ch] flex-col gap-12">
+          {sections.map((s) => (
+            <section id={s.id} aria-labelledby={`${s.id}-t`} class="scroll-mt-28">
+              <h2 id={`${s.id}-t`} class="d5-title text-2xl md:text-3xl">{s.title}</h2>
+              <div class="mt-4 flex flex-col gap-4 text-[17px] leading-[1.65] text-pretty text-muted-foreground">
+                {s.body.map((p) => <p class="[overflow-wrap:anywhere]">{p}</p>)}
+              </div>
+            </section>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+  <SiteFooter current={PATH} />
+</Layout>

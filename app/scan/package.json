@@ -1,0 +1,20 @@
+{
+  "name": "safevaultq-scan",
+  "private": true,
+  "type": "module",
+  "description": "Quantum exposure scan API (Cloudflare Worker on /api/scan).",
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@noble/curves": "^2.4.0",
+    "@noble/hashes": "^2.4.0",
+    "bech32": "^2.0.0",
+    "bs58": "^6.0.0",
+    "bs58check": "^4.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

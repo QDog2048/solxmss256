@@ -1,0 +1,393 @@
+---
+/**
+ * Documentation. Structure and phrasing modeled on common crypto and quantum documentation sites:
+ * Overview → how it works → fees → security and limits → verify. Plain text first, "Technical details"
+ * collapsed. Every figure is checked against the program, the SDK or the devnet config.
+ * All content is in the served HTML; the script only tracks the visible section.
+ */
+import Layout from "@/variants/d5/Layout.astro";
+import SiteHeader from "@/variants/d5/site/SiteHeader.astro";
+import SiteFooter from "@/variants/d5/site/SiteFooter.astro";
+
+const PATH = "/docs";
+const network = (import.meta.env.PUBLIC_QV_CLUSTER ?? "localnet") as string;
+const programId = import.meta.env.PUBLIC_QV_PROGRAM_ID as string;
+const cluster = network === "mainnet" ? "" : `?cluster=${network}`;
+const MAIN = network === "mainnet";
+/** The Solana CLI says "mainnet-beta". */
+const cliUrl = MAIN ? "mainnet-beta" : network;
+const multisig = (import.meta.env.PUBLIC_QV_MULTISIG ?? "") as string;
+const updated = "6 December 2026";
+const code = (s: string) => `<code class="d5-code">${s}</code>`;
+const ext = (href: string, label: string) => `<a class="d5-inlink" href="${href}" rel="noopener" target="_blank">${label}</a>`;
+
+interface Section {
+  id: string;
+  nav: string;
+  title: string;
+  lede: string;
+  body: string[];
+  steps?: string[];
+  table?: { head: string[]; rows: string[][]; note?: string };
+  list?: { title: string; items: string[] };
+  tech?: string[];
+}
+
+const sections: Section[] = [
+  {
+    id: "overview",
+    nav: "Overview",
+    title: "Overview",
+    lede: "SafeVaultQ is a vault for SOL that needs two keys to move funds.",
+    body: [
+      "The first key is your Solana wallet, the one you already use. The second key comes from 24 words that you write down when you create the vault. Every withdrawal, stake and unstake needs both.",
+      "Why a second key? On Solana, your address is your public key, and every wallet signs with Ed25519. A large enough quantum computer could work out the private key from the public one. No such computer exists today, and nobody knows when one will. The second key uses a hash-based signature, a kind of cryptography that quantum computers are not known to break.",
+      "The vault is a program on Solana. We never hold your SOL or your keys, and we cannot move, freeze or recover your funds.",
+      ...(MAIN
+        ? [`<strong>Live on Solana mainnet</strong> since 6 December 2026, with real SOL. Program: ${ext(`https://solscan.io/account/${programId}`, code(programId))}. During the beta, a vault accepts at most 100 SOL.`]
+        : []),
+    ],
+  },
+  {
+    id: "keys",
+    nav: "The two keys",
+    title: "The two keys",
+    lede: "This section explains where each key lives and what it can do alone.",
+    body: [
+      "Neither key can take money out of the vault without the other. Someone who steals your wallet cannot withdraw, and someone who finds your 24 words cannot either.",
+    ],
+    table: {
+      head: ["", "Wallet key", "24 words (protection key)"],
+      rows: [
+        ["Where it lives", "In your wallet extension or hardware wallet", "On paper, written by you, or in a .txt file you download and keep offline. In the app, only in the memory of the open tab"],
+        ["Signature type", "Ed25519, like every Solana wallet", "XMSS, a hash-based post-quantum signature"],
+        ["Used for", "Approving transactions and paying network fees", "Signing each action before your wallet sends it"],
+        ["If you lose it", "Locked for good, unless you set up a rescue phrase", "Locked for good, unless you set up a rescue phrase"],
+      ],
+    },
+    list: {
+      title: "What needs which key",
+      items: [
+        "<strong>Both keys:</strong> create the vault, withdraw, stake, unstake, renew the protection key, close the vault.",
+        "<strong>Any wallet:</strong> deposit. Anyone can add SOL to your vault, and only you can take it out.",
+        "<strong>No key:</strong> collect a finished stake. Anyone can trigger it, and the SOL can only go back into your vault.",
+        "<strong>Your 24 words alone:</strong> cancel a rescue request. See the rescue phrase below.",
+      ],
+    },
+    tech: [
+      `Your 24 words are a BIP39 phrase with 256 bits of entropy. The protection key is derived with SHAKE256 from the phrase, the Solana network (its genesis hash), the vault address and a key number. The same words give a different key on devnet and on mainnet, for each vault, and after each renewal.`,
+      "The phrase is created and used in your browser tab. It is never written to disk or sent anywhere. It clears from memory when you lock the app, close the tab or stay idle for 15 minutes.",
+      "Why not reuse your wallet's secret? If your wallet key leaks or gets broken, any key derived from the same secret falls with it. The 24 words are a separate secret that your wallet never sees.",
+      "When you enter your words, the app only lists vaults whose key on Solana matches them. A vault created with other words shows the warning “Not opened by the 24 words you entered”.",
+    ],
+  },
+  {
+    id: "rescue",
+    nav: "Rescue phrase",
+    title: "If you lose a key: the rescue phrase",
+    lede: "An optional second set of 24 words that can move the vault to a new wallet, after a 7-day wait.",
+    body: [
+      "Without a rescue phrase, losing your wallet or your 24 words locks the vault for good. With one, the vault can move to a new wallet and new 24 words. You turn it on from the vault's settings, with both keys.",
+      "Keep the rescue phrase apart from your 24 words, or give it to someone you trust. Write the vault address next to it: a rescue needs both.",
+    ],
+    steps: [
+      "Whoever holds the rescue phrase opens a request from their own wallet, with new 24 words made for the occasion.",
+      "The request waits 7 days, counted by the Solana network clock. During that time you keep every action, and the app shows a warning on the vault.",
+      "Your 24 words alone can cancel it, from any wallet. Cancelling also turns the rescue phrase off, since someone else may have it. You can set up a new one afterwards.",
+      "After 7 days, anyone can finish the request. The new wallet and the new 24 words then control the vault, and the old ones stop working.",
+    ],
+    list: {
+      title: "What it costs you",
+      items: [
+        "<strong>Nobody warns you.</strong> There are no accounts and no email, so only the app shows a pending request. If you turn this on, open the app at least once a week.",
+        "<strong>A stolen rescue phrase</strong> plus 7 days without opening the app means losing the vault.",
+        "<strong>It stays post-quantum.</strong> Starting needs the rescue key and cancelling needs your protection key, both XMSS. A broken wallet key can do neither.",
+      ],
+    },
+    tech: [
+      "The rescue key is an XMSS key derived from the rescue phrase with its own domain separation, so the same words can never give your protection key. It is bound to the network and to the vault address, like the protection key.",
+      "Turning it on needs your wallet and your protection key, and the rescue key signs the same message to prove it works. Each rescue key starts above every leaf earlier rescue keys used, so an old key registered again cannot sign a leaf twice.",
+      "A request names the new wallet in the signed message, and that wallet must sign too. The new protection key also signs it, to prove it works. Its temporary accounts are derived from their payer, so copying them cannot block a request or a cancellation.",
+      "If a cancelled request is later reused with the same new key, its next signature must use a higher leaf. Other keys are not affected.",
+    ],
+  },
+  {
+    id: "withdraw",
+    nav: "How a withdrawal works",
+    title: "How a withdrawal works",
+    lede: "One withdrawal, step by step, from the amount you type to the SOL arriving.",
+    body: [],
+    steps: [
+      "You choose an amount and a destination address.",
+      "The app writes a message that locks in the action: amount, destination, a counter and an expiry about one hour ahead.",
+      "Your 24 words sign that message in your tab, using one of the protection key's one-time signatures.",
+      "Your wallet opens once and approves two transactions. The first puts the post-quantum signature on Solana. The second asks the vault to pay.",
+      "The vault program rebuilds the message itself, checks both signatures and sends the SOL, minus the withdrawal fee.",
+    ],
+    tech: [
+      `The signed message is ${code("keccak256")} of the domain ${code("QVAULT-v1")}, the program address, the network's genesis hash, the vault, the action, the vault's counter (nonce), the expiry slot, the maximum fee you accept and the action's parameters. The program computes this digest on-chain and never accepts one from the app.`,
+      "An XMSS signature is 1,037 bytes. With the accounts it needs, it does not fit in one standard Solana transaction (1,232 bytes), and Phantom and Ledger do not sign the larger version 1 transactions yet. So the first 800 bytes go into a temporary account, written once at an address derived from the vault, the counter and a hash of its content. The second transaction carries the rest.",
+      "If the second transaction fails, the app shows “It stopped halfway”. Sending it again finishes the action with the same signature: signing is deterministic, so a retry never spends a second one-time signature on a different message.",
+      "The expiry is the current slot plus 9,000 slots, about one hour. The temporary account's rent goes back to your wallet when the action runs.",
+    ],
+  },
+  {
+    id: "post-quantum",
+    nav: "Post-quantum signatures",
+    title: "Post-quantum signatures",
+    lede: "This section covers the XMSS key behind your 24 words and its limits.",
+    body: [
+      "Hash-based signatures rely only on hash functions. The best known quantum attack on a hash function speeds up a search, and it does not reveal a secret from a public value the way Shor's algorithm does for Ed25519. That is why this family is a common choice for long-term signatures.",
+      "The trade-off: each one-time key can sign only once. Your protection key is a tree of 256 of them, called leaves. 248 sign ordinary actions, and the last 8 are kept to renew the key.",
+      "When fewer than 20 uses are left, the app asks you to renew. Renewing keeps the same 24 words, moves your vault to the next key, and changes nothing else.",
+    ],
+    tech: [
+      `The scheme is a generalized XMSS tree (DKKW25) of 256 Winternitz one-time keys over Keccak-256, from the open-source ${ext("https://github.com/blueshift-gg/solana-xmss", "solana-xmss")} library, version 0.1.0. The public key is 41 bytes, a signature is 1,037 bytes, and verification costs about 36,500 compute units.`,
+      "This is not the XMSS profile of RFC 8391, and the library has not been audited. Ed25519 stays required on every withdrawal for that reason: a bug in the post-quantum code alone cannot open the vault.",
+      "The program only accepts a leaf higher than the last one used, so a leaf can never sign twice. Ordinary actions must use a leaf below 248. Renewal is signed by both the old key and the new one.",
+      "Signing salts are derived from your phrase instead of drawn at random, so a retry gives the exact same signature. This choice will be reviewed in the audit.",
+    ],
+  },
+  {
+    id: "staking",
+    nav: "Staking",
+    title: "Staking",
+    lede: "You can stake SOL from the vault without it ever leaving the vault's control.",
+    body: [
+      "Pick any Solana validator and an amount of at least 1 SOL. The vault creates a stake account that only the vault program controls, so staked SOL keeps the same two-key protection.",
+      "To stop, press Unstake. The stake cools down until the end of the Solana epoch, roughly one to two days. Then press Collect: the SOL and its rewards return to your vault.",
+      "A vault can hold up to 8 stakes at once.",
+    ],
+    tech: [
+      "Each stake uses a fresh stake account address, derived from the vault and a counter that only goes up. An address is never reused, so nobody can block a slot by sending SOL to an old one.",
+      "Collect needs no signature. Anyone can trigger it, and the program only sends the SOL back to your vault.",
+      "The stake account's rent is paid by your wallet, counted as your capital and returned to the vault when you collect. It is never charged commission.",
+    ],
+  },
+  {
+    id: "fees",
+    nav: "Fees",
+    title: "Fees",
+    lede: "Every fee, when it applies, and the most it can ever be.",
+    body: [
+      "The app reads the live values on Solana and shows the exact amount before you sign.",
+    ],
+    table: {
+      head: ["Fee", "Current", "Hard cap in the program", "When"],
+      rows: [
+        ["Vault creation", "0.1 SOL", "0.5 SOL", "Once, when you create a vault"],
+        ["Withdrawal", "0.2%", "1%", "Taken from the amount you withdraw, rounded in your favor"],
+        ["Staking commission", "10% of rewards", "20%", "When you collect a stake, on everything above your capital"],
+        ["Deposit", "Free", "", ""],
+        ["Solana network fees", "Set by Solana", "", "Paid by your wallet, two transactions per action"],
+      ],
+      note: "The validator you pick also takes its own commission on rewards, set by the validator.",
+    },
+    tech: [
+      "Fees can only change within the hard caps, which are constants in the program code. On top of that, every message you sign carries the highest fee you accept. If the fee rose after you signed, the program refuses the action.",
+      "The commission rate is fixed when you stake. It can be lowered for an existing stake, never raised. It applies to everything above your capital at collection: staking rewards, MEV tips paid to the stake account, and any SOL someone else sent to it.",
+      "Creating a vault also locks about 0.003 SOL of rent in the vault account, which Solana requires for every account. Closing a vault sends out the whole balance except this rent, with the withdrawal fee applied.",
+    ],
+  },
+  {
+    id: "security",
+    nav: "Security model",
+    title: "Security model",
+    lede: "Who can do what, and what an upgrade can and cannot change.",
+    body: [
+      "<strong>Non-custodial.</strong> Only you, with both keys, can move SOL out of your vault. There is no admin withdrawal. The only recovery path is your own optional rescue phrase, which we never see.",
+      "<strong>No pause.</strong> Nobody can freeze withdrawals, including us. The admin key can only change fees within the hard caps, change the beta deposit cap and collect the fees already paid.",
+      "<strong>Beta cap.</strong> During the beta, deposits stop at 100 SOL per vault, staked SOL included. This limits what anyone can lose if a bug exists.",
+      "<strong>Not audited yet.</strong> The program was reviewed internally and is covered by tests, but no external audit has happened. Treat it as unaudited code.",
+    ],
+    list: {
+      title: "Upgrades",
+      items: MAIN
+        ? [
+            `<strong>Upgrades and fee changes</strong> go through a Squads multisig (${ext(`https://solscan.io/account/${multisig}`, code(multisig))}): 2 of 3 team members, each on a Ledger hardware wallet, must approve, then a 7-day delay applies. A pending change is visible on Solana for those 7 days, so you can withdraw before it applies.`,
+            "<strong>Later:</strong> after an external audit, the upgrade key will be removed for good before the deposit cap is lifted. From then on, nobody can change the code.",
+          ]
+        : [
+            `<strong>On ${network}:</strong> one test key can upgrade the program. We use it to fix and reset the beta.`,
+            "<strong>On mainnet:</strong> upgrades and fee changes need 2 of 3 team members, each on a Ledger hardware wallet, and a 7-day delay. A pending change is visible on Solana for those 7 days, so you can withdraw before it applies.",
+            "<strong>Later:</strong> after an external audit, the upgrade key will be removed for good before the deposit cap is lifted. From then on, nobody can change the code.",
+          ],
+    },
+  },
+  {
+    id: "limits",
+    nav: "What it does not protect",
+    title: "What the vault does not protect",
+    lede: "Every protection stops somewhere. Here is where this one stops.",
+    body: [],
+    list: {
+      title: "",
+      items: [
+        "<strong>Solana itself.</strong> Validators, consensus and your wallet outside the vault still run on Ed25519.",
+        "<strong>Bugs in our program.</strong> A flaw in the code could lose funds. The beta cap limits how much.",
+        "<strong>The post-quantum library.</strong> solana-xmss is not audited. Ed25519 still covers it until it is.",
+        "<strong>A lost phrase or wallet.</strong> Both are needed. Without a rescue phrase, nobody can replace either one.",
+        "<strong>A stolen rescue phrase.</strong> If you do not open the app for 7 days, its holder can take the vault.",
+        "<strong>Fake sites.</strong> A site or a person asking for your 24 words can take everything. We will never ask for them.",
+        "<strong>Tokens other than SOL.</strong> The vault holds SOL only. Tokens sent to its address stay stuck there.",
+      ],
+    },
+  },
+  {
+    id: "verify",
+    nav: "Verify",
+    title: "Verify",
+    lede: "Check what runs, instead of taking our word for it.",
+    body: [
+      `<strong>Program address (${network}):</strong> ${ext(`https://solscan.io/account/${programId}${cluster}`, code(programId))}. On Solscan you can see its upgrade authority and every transaction it runs.`,
+      `<strong>Site files:</strong> each release of this site publishes the SHA-256 hash of every file at ${ext("/SHA256SUMS", code("/SHA256SUMS"))}.`,
+      `<strong>Source code:</strong> ${ext("https://github.com/QDog2048/solxmss256", "github.com/QDog2048/solxmss256")}, under the Apache 2.0 license. Building the program with the command in its README gives a binary identical, byte for byte, to the one deployed on Solana.`,
+      `<strong>Technical paper:</strong> the threat model, the research method, the measurements and the review findings are in the ${`<a class="d5-inlink" href="/papers/safevaultq-technical-paper-v1.pdf">SafeVaultQ technical paper</a>`} (PDF).`,
+    ],
+    tech: [
+      `From a terminal: ${code(`solana program show ${programId} --url ${cliUrl}`)} prints the upgrade authority and the slot of the last deployment.`,
+    ],
+  },
+  {
+    id: "beta",
+    nav: MAIN ? "Beta limits" : "Beta on devnet",
+    title: MAIN ? "A beta on mainnet" : "Beta on devnet",
+    lede: MAIN ? "Real SOL, with limits while the code is young." : "The beta runs on Solana devnet, with test SOL that has no value.",
+    body: MAIN
+      ? [
+          "The vault runs on Solana mainnet with real SOL. During the beta, a vault accepts at most 100 SOL, staked SOL included.",
+          "The code is not audited yet. Start with an amount you can afford to lose, and raise it as you get used to the app.",
+          `The full beta terms are on the ${`<a class="d5-inlink" href="/terms">terms page</a>`}.`,
+        ]
+      : [
+      `Get free test SOL from the ${ext("https://faucet.solana.com/", "Solana faucet")}, then use the app as you would on mainnet. Fees are charged in test SOL, at mainnet rates.`,
+      "Vaults on devnet can stop working if we reset the beta. Treat your 24 words as practice: write them on paper, and use new words on mainnet.",
+      `The full beta terms are on the ${`<a class="d5-inlink" href="/terms">terms page</a>`}.`,
+        ],
+  },
+];
+
+const title = "How the vault works: keys, fees and limits | SafeVaultQ";
+const description = "Learn how SafeVaultQ protects SOL with two keys: your wallet and a post-quantum key from 24 words. Fees, staking, limits and how to verify.";
+const site = "https://safevaultq.com";
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    headline: "How the SafeVaultQ vault works",
+    description,
+    url: `${site}${PATH}`,
+    dateModified: "2026-12-06",
+    inLanguage: "en",
+    about: ["Post-quantum cryptography", "XMSS", "Solana"],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "SafeVaultQ", item: `${site}/` },
+      { "@type": "ListItem", position: 2, name: "Docs", item: `${site}${PATH}` },
+    ],
+  },
+];
+---
+<Layout title={title} description={description} path={PATH} jsonLd={jsonLd}>
+  <SiteHeader current={PATH} />
+  <main id="main" tabindex="-1" class="outline-none">
+    <section class="d5-wrap pt-32 pb-20 md:pt-40 md:pb-28">
+      <p class="d5-tag text-muted-foreground">[ Docs · updated {updated} ]</p>
+      <h1 class="d5-display mt-5 max-w-[16ch] text-[clamp(2.4rem,5vw,4.2rem)]!">How the SafeVaultQ vault works</h1>
+      <p class="d5-lead mt-6 max-w-[56ch] text-muted-foreground">Two keys guard your SOL: your wallet and 24 words that only you hold. This page explains how they work together, what it costs and where the protection stops.</p>
+      <p class="mt-6 text-[15px] text-muted-foreground">For the full design, method and measurements, read the <a class="d5-inlink" href="/papers/safevaultq-technical-paper-v1.pdf">technical paper (PDF, 13 pages)</a>.</p>
+
+      <div class="mt-12 grid grid-cols-[minmax(0,1fr)] gap-10 md:mt-20 md:grid-cols-[220px_minmax(0,1fr)] md:gap-16 lg:grid-cols-[260px_minmax(0,1fr)]">
+        <nav aria-label="Docs sections" data-docnav class="sticky top-16 z-20 -mx-5 border-b border-border bg-background/95 px-5 supports-backdrop-filter:backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:px-0">
+          <ul class="flex gap-1 overflow-x-auto py-2 [scrollbar-width:none] md:sticky md:top-28 md:flex-col md:gap-0 md:overflow-visible md:border-l md:border-border md:py-0">
+            {sections.map((s) => (
+              <li class="shrink-0">
+                <a class="d5-doclink" href={`#${s.id}`} data-spy-link={s.id}>{s.nav}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div class="flex min-w-0 max-w-[70ch] flex-col gap-16">
+          {sections.map((s) => (
+            <section id={s.id} aria-labelledby={`${s.id}-t`} class="scroll-mt-36 md:scroll-mt-28" data-spy-section>
+              <h2 id={`${s.id}-t`} class="d5-title text-2xl md:text-3xl">{s.title}</h2>
+              <p class="mt-3 text-[17px] leading-[1.6] text-foreground">{s.lede}</p>
+              <div class="d5-prose mt-5 flex flex-col gap-4">
+                {s.body.map((p) => <p set:html={p} />)}
+                {s.steps && (
+                  <ol class="d5-steps">
+                    {s.steps.map((p) => <li>{p}</li>)}
+                  </ol>
+                )}
+                {s.list && (
+                  <div>
+                    {s.list.title && <h3 class="mb-3 text-[15px] font-medium text-foreground">{s.list.title}</h3>}
+                    <ul class="d5-bullets">
+                      {s.list.items.map((p) => <li set:html={p} />)}
+                    </ul>
+                  </div>
+                )}
+                {s.table && (
+                  <div>
+                    <div class="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
+                      <table class="d5-table">
+                        <thead><tr>{s.table.head.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+                        <tbody>
+                          {s.table.rows.map((r) => (
+                            <tr>{r.map((c, i) => (i === 0 ? <th scope="row">{c}</th> : <td>{c || "–"}</td>))}</tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    {s.table.note && <p class="mt-3 text-[15px]">{s.table.note}</p>}
+                  </div>
+                )}
+                {s.tech && (
+                  <details class="d5-details">
+                    <summary>Technical details</summary>
+                    <div class="flex flex-col gap-3 pt-4">
+                      {s.tech.map((p) => <p set:html={p} />)}
+                    </div>
+                  </details>
+                )}
+              </div>
+            </section>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+  <SiteFooter current={PATH} />
+</Layout>
+
+<script>
+  // Tracks the section being read: active link in the menu (and, on mobile, scrolled into view in the scrolling bar).
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>("[data-spy-link]")].map((a) => [a.dataset.spyLink!, a]));
+  const sections = [...document.querySelectorAll<HTMLElement>("[data-spy-section]")];
+  let current = "";
+  const set = (id: string) => {
+    if (id === current) return;
+    current = id;
+    for (const a of links.values()) a.removeAttribute("aria-current");
+    const a = links.get(id);
+    if (a) {
+      a.setAttribute("aria-current", "location");
+      const bar = a.closest("ul");
+      if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: a.offsetLeft - 20, behavior: "smooth" });
+    }
+  };
+  const pick = () => {
+    const line = window.innerHeight * 0.3;
+    let id = sections[0]?.id ?? "";
+    for (const s of sections) if (s.getBoundingClientRect().top <= line) id = s.id;
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) id = sections.at(-1)!.id;
+    set(id);
+  };
+  addEventListener("scroll", pick, { passive: true });
+  addEventListener("resize", pick);
+  pick();
+</script>

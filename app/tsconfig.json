@@ -1,0 +1,30 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [
+    ".astro/types.d.ts",
+    "**/*"
+  ],
+  "exclude": [
+    "dist",
+    "_*",
+    "scan/node_modules",
+    "scan/test"
+  ],
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "allowImportingTsExtensions": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@qv/sdk": [
+        "../sdk/src/index.ts"
+      ],
+      "@/core": [
+        "./src/core/index.ts"
+      ]
+    }
+  }
+}

@@ -1,0 +1,245 @@
+---
+import Layout from "@/variants/d5/Layout.astro";
+import LandingField from "@/variants/d5/landing/LandingField.tsx";
+import DotViz from "@/variants/d5/landing/DotViz.tsx";
+import Faq from "@/variants/d5/landing/Faq.tsx";
+import FeeStat from "@/variants/d5/landing/FeeStat.tsx";
+import SiteHeader from "@/variants/d5/site/SiteHeader.astro";
+import SiteFooter from "@/variants/d5/site/SiteFooter.astro";
+import { FAQ } from "@/variants/d5/landing/content.ts";
+import { WALLETS } from "@/variants/d5/landing/logos.ts";
+import { buttonVariants } from "@/variants/d5/ui/button.tsx";
+import { cn } from "cn";
+
+const title = "Two keys for every SOL withdrawal | SafeVaultQ";
+const description =
+  "Keep your SOL in a vault that needs your wallet and a post-quantum signature from a separate 24-word phrase for every withdrawal.";
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+};
+const f = (o: object) => JSON.stringify(o);
+// no-break space between number and unit
+const nb = " ";
+
+const benefits = [
+  { viz: "converge", alt: "A white wallet signature and a chartreuse post-quantum signature reach a gate, which opens and lets funds out.", tag: `[ 2 / 2 signatures ]`, title: "Two signatures, every time", text: "Your wallet signs, then your post-quantum key signs. Funds move only when both check out." },
+  { viz: "hash", alt: "A grid of hash bits refreshing from left to right.", tag: "[ XMSS · hash-based ]", title: "Built on hashes, not curves", text: "The second signature rests on hash functions. Shor’s algorithm, which breaks Ed25519, does not apply." },
+  { viz: "stake", alt: "Eight stake slots: four delegated stacks grow with rewards, four are free.", tag: `[ up to 8${nb}stakes ]`, title: "Stake without leaving", text: "Delegate from inside the vault. Commission is taken on rewards only, never on your capital." },
+  { viz: "memory", alt: "24 points of a phrase inside a countdown ring; when it runs out, the points clear.", tag: `[ locks after 15${nb}min idle ]`, title: "The phrase stays in this tab", text: "It lives in memory and clears when you lock, close the tab or go idle." },
+] as const;
+
+const steps = [
+  { tag: `[ 24${nb}words · 256${nb}bits ]`, title: "Write down 24 words", text: "A new recovery phrase, separate from your wallet. You re-enter three of them to prove you saved it.", field: { shape: 1, x: 2.1, scale: 0.78, dim: 1, sign: 0 }, fieldM: { shape: 1, x: 0, y: -2.05, scale: 0.92, dim: 0.9 } },
+  { tag: `[ 256${nb}leaves · 1${nb}root ]`, title: "Create the vault", text: "The phrase grows a tree of 256 one-time keys. Only its root goes on-chain, in your vault.", field: { shape: 2, x: 2.4, scale: 1.4, dim: 1 }, fieldM: { shape: 2, x: 0, y: -2.0, scale: 1.1, dim: 1 } },
+  { tag: "[ deposit · stake ]", title: "Deposit and stake", text: "Send SOL in from any wallet. Stake it to a validator without taking it out.", field: { shape: 3, x: 2.5, scale: 0.95, tilt: 0.7, dim: 1, leaf: 0 }, fieldM: { shape: 3, x: 0, y: -2.05, scale: 0.85, tilt: 0.7, dim: 1 } },
+  { tag: `[ tx${nb}1 write · tx${nb}2 execute ]`, title: "Withdraw with two signatures", text: "One leaf signs, then burns for good. Your wallet approves both transactions in one window.", field: { shape: 3, x: 2.5, scale: 0.95, tilt: 0.7, dim: 1 }, fieldM: { shape: 3, x: 0, y: -2.05, scale: 0.85, tilt: 0.7, dim: 1 } },
+];
+
+const scenarios = [
+  { viz: "leak", alt: "Only the wallet signature reaches the vault. It stays closed and the funds do not move.", outcome: "stay", tag: "Outcome · funds stay", title: "Your wallet key leaks", text: "The thief can sign as your wallet, but not with your post-quantum key. Nothing leaves the vault. Withdraw with both keys to a new wallet." },
+  { viz: "quantum", alt: "An elliptic curve breaks apart while the hash tree beside it stays whole and keeps signing.", outcome: "stay", tag: "Outcome · funds stay", title: "A quantum computer breaks Ed25519", text: "Wallet signatures can be forged. Withdrawals still need a hash-based signature that Shor’s algorithm cannot forge. Solana itself would still be exposed." },
+  { viz: "lost", alt: "The key tree fades out point by point around a closed vault with no way out.", outcome: "locked", tag: "Outcome · funds locked", title: "You lose your recovery phrase", text: "Nobody can sign for the vault anymore, including us. The funds stay locked for good. Keep two paper copies." },
+] as const;
+
+const stats = [
+  { label: "Leaves per key", value: "256", count: 256 },
+  { label: "Signatures per withdrawal", value: "2", count: 2 },
+  { label: "Bytes per XMSS signature", value: "1,037", count: 1037 },
+] as const;
+
+const btn = cn(buttonVariants({ size: "lg" }), "max-[359px]:px-3.5");
+const btnGhost = cn(buttonVariants({ size: "lg", variant: "outline" }), "max-[359px]:px-3.5");
+---
+<Layout title={title} description={description} path="/" jsonLd={[faqLd]} bodyClass="d5-landing">
+  <SiteHeader />
+  <LandingField client:only="react" />
+
+  <main id="main" tabindex="-1" class="outline-none">
+    {/* HERO */}
+    <section
+      id="top"
+      data-field={f({ shape: 3, x: 2.55, y: -0.12, scale: 1.1, tilt: 0.72, dim: 1, still: "tree" })}
+      data-field-m={f({ shape: 3, x: 0, y: -1.62, scale: 1.02, tilt: 0.72, dim: 1, still: "tree" })}
+      data-ambient
+      class="relative flex min-h-[calc(100svh-var(--band-h))] flex-col"
+    >
+      <div class="d5-wrap grid flex-1 items-center pt-28 pb-[44svh] lg:grid-cols-[minmax(0,50%)_1fr] lg:pt-16 lg:pb-10">
+        <div class="d5-hero relative">
+          <p class="d5-tag d5-in text-muted-foreground" style="--d:0ms">[ For SOL holders ]</p>
+          <h1 class="d5-display mt-5">
+            <span class="d5-line"><span style="--d:70ms">Your SOL needs</span></span>
+            <span class="d5-line"><span style="--d:150ms">two keys</span></span>
+            <span class="d5-line"><span style="--d:230ms">to leave</span></span>
+          </h1>
+          <p class="d5-in d5-lead mt-6 max-w-[34ch] text-muted-foreground" style="--d:340ms">
+            Every withdrawal needs your wallet signature and a hash-based signature made from a separate 24-word phrase.
+          </p>
+          <div class="d5-in mt-9 flex flex-wrap items-center gap-2.5 sm:gap-3" style="--d:420ms">
+            <a href="/app" class={btn}>Open app</a>
+            <a href="#how" class={btnGhost}>See how it works</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* INSTRUMENT BAND: real figures + "Works with" (solid background, the matter passes behind) */}
+    <div
+      data-band
+      class="d5-band d5-in border-t border-b border-border"
+      style="--d:460ms"
+    >
+      <dl class="d5-wrap grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+        {stats.map((s) => (
+          <div class="d5-stat">
+            <dt class="d5-tag text-muted-foreground">{s.label}</dt>
+            <dd class="d5-statnum" data-count={s.count}>{s.value}</dd>
+          </div>
+        ))}
+        <div class="d5-stat">
+          <dt class="d5-tag text-muted-foreground">Withdrawal fee, on-chain</dt>
+          <dd class="d5-statnum text-acid"><FeeStat client:idle fallback="0.2%" /></dd>
+        </div>
+      </dl>
+      <section aria-labelledby="works-title" class="border-t border-border">
+        <div class="d5-wrap flex flex-col gap-4 py-5 lg:flex-row lg:items-center lg:gap-10 lg:py-6">
+          <div class="flex items-center justify-between gap-6 lg:contents">
+            <h2 id="works-title" class="d5-tag shrink-0 text-muted-foreground lg:w-28">Works with</h2>
+            <p class="d5-tag shrink-0 text-faint lg:order-last lg:ml-auto">via Wallet Standard</p>
+          </div>
+          <ul class="grid grid-cols-2 gap-x-6 gap-y-3 sm:flex sm:flex-1 sm:items-center sm:justify-between lg:max-w-[720px] lg:justify-around">
+            {WALLETS.map((w) => (
+              <li class="d5-wallet">
+                <span class="size-6 shrink-0" set:html={w.svg} />
+                <span class="text-[17px] leading-6 font-medium [font-stretch:115%] tracking-[-0.01em]">{w.name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    {/* BENEFITS */}
+    <section
+      id="benefits"
+      aria-labelledby="benefits-title"
+      data-field={f({ shape: 0, x: 0, y: 0, scale: 1, dim: 0.5, still: "dust" })}
+      data-field-m={f({ shape: 0, x: 0, y: 0, scale: 1, dim: 0.4, still: "dust" })}
+      class="d5-section relative md:pb-0!"
+    >
+      {/* no bottom padding on desktop: the next (pinned) section already centers its content on screen,
+           so the gap between the two matches that of the other sections (≈ 290 px) */}
+      <div class="d5-wrap">
+        <h2 id="benefits-title" class="d5-title max-w-[18ch] text-[clamp(2rem,3.6vw,3.25rem)]">Built around a second key</h2>
+        <div data-rule class="mt-12 h-px w-full bg-foreground/30 md:mt-14"></div>
+        <ul class="grid gap-x-8 gap-y-14 pt-2 sm:grid-cols-2 lg:grid-cols-4">
+          {benefits.map((b) => (
+            <li class="d5-benefit">
+              <div class="h-36 w-full">
+                <DotViz client:visible kind={b.viz} label={b.alt} />
+              </div>
+              <p class="d5-tag mt-7 text-acid">{b.tag}</p>
+              <h3 class="d5-h3 mt-3">{b.title}</h3>
+              <p class="d5-body mt-2.5 max-w-[34ch] text-muted-foreground">{b.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    {/* HOW IT WORKS (pinned) */}
+    <section id="how" aria-labelledby="how-title" data-field={f({ shape: 1, still: "words" })} data-field-m={f({ shape: 0, dim: 0.4, still: "dust" })} data-steps class="relative">
+      <div data-pin class="relative flex min-h-[100svh] items-start md:items-center">
+        <div class="d5-wrap grid pt-28 pb-10 md:grid-cols-[minmax(0,40%)_1fr] md:py-24">
+          <div class="d5-howcol">
+            <h2 id="how-title" class="d5-title text-[clamp(2rem,3.6vw,3.25rem)]">How it works</h2>
+            <ol class="mt-8 flex gap-2" aria-hidden="true">
+              {steps.map((_, i) => (
+                <li data-step-dot class="d5-stepdot d5-tag">{String(i + 1).padStart(2, "0")}</li>
+              ))}
+            </ol>
+            <ol class="d5-howsteps mt-10">
+              {steps.map((s, i) => (
+                <li data-step data-field={f(s.field)} data-field-m={f(s.fieldM)} class="d5-step">
+                  <p class="d5-tag text-acid">{s.tag}</p>
+                  <h3 class="d5-h3 mt-3 md:text-[1.75rem] md:leading-[1.2]">
+                    <span class="mr-2 text-faint tabular-nums">{i + 1}.</span>{s.title}
+                  </h3>
+                  <p class="d5-lead mt-3 max-w-[38ch] text-muted-foreground">{s.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* SCENARIOS */}
+    <section
+      id="scenarios"
+      aria-labelledby="scenarios-title"
+      data-field={f({ shape: 0, x: 0, y: 0, scale: 1, dim: 0.4, still: "dust" })}
+      class="d5-section relative"
+    >
+      <div class="d5-wrap">
+        <h2 id="scenarios-title" class="d5-title max-w-[20ch] text-[clamp(2rem,3.6vw,3.25rem)]">What happens when things go wrong</h2>
+        {/* subgrid: tags, titles and texts aligned across cards, even when a title wraps to two lines */}
+        <ul class="mt-12 grid gap-5 md:mt-14 md:grid-cols-3 md:grid-rows-[auto_auto_auto_1fr] md:gap-y-0">
+          {scenarios.map((s) => (
+            <li class="d5-scenario grid bg-card md:row-span-4 md:grid-rows-subgrid">
+              <div data-reveal class="aspect-[16/10] border-b border-border">
+                <DotViz client:visible kind={s.viz} label={s.alt} />
+              </div>
+              <p class="d5-tag d5-outcome px-6 pt-6 text-foreground md:px-7 md:pt-7" data-outcome={s.outcome}>{s.tag}</p>
+              <h3 class="d5-h3 mt-3 px-6 md:px-7">{s.title}</h3>
+              <p class="d5-body mt-2.5 px-6 pb-7 text-muted-foreground md:px-7 md:pb-8">{s.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    {/* FAQ */}
+    <section
+      id="faq"
+      aria-labelledby="faq-title"
+      data-field={f({ shape: 0, x: 0, y: 0, scale: 1, dim: 0.28, still: "dust" })}
+      class="d5-section relative"
+    >
+      <div class="d5-wrap grid gap-10 md:grid-cols-[minmax(0,36%)_1fr] md:gap-16">
+        <div class="md:sticky md:top-28 md:self-start">
+          <h2 id="faq-title" class="d5-title text-[clamp(2rem,3.6vw,3.25rem)]">Questions</h2>
+          <p class="d5-lead mt-4 max-w-[30ch] text-muted-foreground">Including what the vault does not protect.</p>
+          <div class="mt-10 hidden aspect-[4/3] max-w-[340px] md:block">
+            <DotViz client:visible kind="scope" label="Inside the vault, every withdrawal needs both keys. Outside it, Solana and your wallet keep their usual risks." />
+          </div>
+        </div>
+        <div class="bg-background/70">
+          <Faq client:visible />
+        </div>
+      </div>
+    </section>
+
+    {/* FINAL CALL */}
+    <section
+      id="start"
+      aria-labelledby="start-title"
+      data-ambient
+      data-field={f({ shape: 3, x: -2.75, y: 0, scale: 1.1, tilt: 0.55, dim: 1, still: "sign" })}
+      data-field-m={f({ shape: 3, x: 0, y: 1.45, scale: 0.95, tilt: 0.55, dim: 1, still: "sign" })}
+      class="relative flex min-h-[calc(100svh-var(--foot-h))] items-end md:items-center"
+    >
+      <div class="d5-wrap grid pb-16 md:grid-cols-[1fr_minmax(0,46%)] md:py-24">
+        <div class="md:col-start-2">
+          <h2 id="start-title" data-focus class="d5-display text-[clamp(2.4rem,4.6vw,4.4rem)]!">Put a second key on your SOL</h2>
+          <div class="mt-9 flex flex-wrap gap-3">
+            <a href="/app" class={btn}>Open app</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</Layout>

@@ -1,0 +1,29 @@
+{
+  "name": "@quantum-vault/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "mise exec node@24 -- vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@blueshift-gg/solana-xmss": "0.1.0",
+    "@noble/hashes": "2.4.0",
+    "@scure/bip39": "2.4.0",
+    "@solana/kit": "8.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "litesvm": "1.6.3",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  },
+  "pnpm": {
+    "overrides": {
+      "@blueshift-gg/solana-winternitz": "0.3.0"
+    },
+    "onlyBuiltDependencies": []
+  }
+}

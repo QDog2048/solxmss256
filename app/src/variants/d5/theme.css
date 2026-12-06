@@ -1,0 +1,944 @@
+/* d5 "Matter": near-pure black, white dotted matter, a single acid color (chartreuse). */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/encode-sans/wdth.css";
+@import "@fontsource-variable/azeret-mono/wght.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Metric fallback: while fonts load, Arial takes the same width as Encode Sans
+   (measured in the browser); swapping to the real font shifts nothing. */
+@font-face {
+  font-family: "Encode Sans Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Helvetica");
+  size-adjust: 99%; /* measured: body text at wdth 100 */
+  ascent-override: 92%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Azeret Mono Fallback";
+  src: local("Menlo"), local("Courier New");
+  size-adjust: 108%; /* measured against Menlo */
+  ascent-override: 88%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+:root {
+  /* neutral base: barely cooled black (#060709, same as the WebGL scene background), never #000 */
+  --background: #060709;
+  --foreground: oklch(0.97 0.002 250);
+  --card: oklch(0.165 0.004 250);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.185 0.005 250);
+  --popover-foreground: var(--foreground);
+  /* the only bright color: current leaf, primary action, live data */
+  --acid: oklch(0.92 0.23 122);
+  --primary: var(--acid);
+  --primary-foreground: oklch(0.17 0.03 122);
+  --secondary: oklch(0.215 0.004 250);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.205 0.004 250);
+  --muted-foreground: oklch(0.76 0.004 250);
+  --faint: oklch(0.66 0.004 250);
+  --accent: oklch(0.24 0.005 250);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.7 0.19 28);
+  /* red readable as text on a dark background (grade F, input errors): 6.9:1 on --card */
+  --destructive-ink: oklch(0.8 0.13 28);
+  --border: oklch(1 0 0 / 0.13);
+  --input: oklch(1 0 0 / 0.17);
+  --ring: var(--acid);
+  --radius: 2px;
+  /* easing curves: enter/exit, on-screen movement */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* fixed header height: anchor offset */
+  --nav-h: 64px;
+  /* heights of the stats row and the footer: hero + row, then final call + footer,
+     each fit in one screen (values checked by screenshot) */
+  --band-h: 0px;
+  --foot-h: 0px;
+}
+@media (min-width: 640px) {
+  :root {
+    --band-h: 266px;
+  }
+}
+@media (min-width: 768px) {
+  :root {
+    --foot-h: 142px;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --band-h: 133px;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-ink: var(--destructive-ink);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-acid: var(--acid);
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --font-sans:
+    "Encode Sans Variable", "Encode Sans Fallback", ui-sans-serif, sans-serif;
+  --font-mono:
+    "Azeret Mono Variable", "Azeret Mono Fallback", ui-monospace, monospace;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/60;
+  }
+  html {
+    background: var(--background);
+    color-scheme: dark;
+    scrollbar-color: oklch(1 0 0 / 0.22) transparent;
+    scrollbar-width: thin;
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior-y: none;
+    }
+  }
+  body {
+    @apply text-foreground font-sans antialiased;
+    background: transparent;
+    font-stretch: 100%;
+    font-optical-sizing: auto;
+    /* unslashed zero everywhere: the mono font has it by default, never enable it */
+    font-variant-numeric: lining-nums;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--acid);
+    color: var(--primary-foreground);
+  }
+  :focus-visible {
+    outline: 2px solid var(--acid);
+    outline-offset: 3px;
+  }
+  /* everything clickable shows the pointer */
+  a,
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="option"],
+  summary,
+  label[for],
+  select {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+  input,
+  textarea {
+    caret-color: var(--acid);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p,
+  li,
+  dd,
+  dt {
+    text-wrap: pretty;
+  }
+  /* anchors stop below the fixed header */
+  [id] {
+    scroll-margin-top: calc(var(--nav-h) + 16px);
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: oklch(1 0 0 / 0.18);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: oklch(1 0 0 / 0.3);
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer components {
+  /* Type scale (5 heading/text roles + the mono tag):
+     display 40→84 · title 32→52 · h3 22 · lead 18 · body 15 · ui 14 · tag 11 */
+  .d5-display {
+    font-stretch: 122%;
+    font-weight: 420;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+    font-size: clamp(2.375rem, 5.6vw, 5rem);
+  }
+  .d5-title {
+    font-stretch: 116%;
+    font-weight: 440;
+    letter-spacing: -0.025em;
+    line-height: 1.06;
+  }
+  .d5-h3 {
+    font-size: 1.375rem;
+    line-height: 1.25;
+    font-weight: 500;
+    font-stretch: 112%;
+    letter-spacing: -0.015em;
+  }
+  .d5-lead {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    letter-spacing: 0.002em;
+  }
+  @media (min-width: 768px) {
+    .d5-lead {
+      font-size: 1.125rem;
+      line-height: 1.6;
+    }
+  }
+  .d5-body {
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    letter-spacing: 0.004em;
+  }
+  /* telemetry tag: monospace, uppercase, bracketed in the HTML; one size, one letter spacing */
+  .d5-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 450;
+    font-variant-numeric: tabular-nums;
+  }
+  .d5-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ------------------------------------------------------------------ home */
+@layer components {
+  /* vertical rhythm: a single section spacing, more space above a heading than below */
+  .d5-section {
+    padding-block: 112px 104px;
+  }
+  @media (min-width: 768px) {
+    .d5-section {
+      padding-block: 152px 136px;
+    }
+  }
+  .d5-wrap {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 1360px;
+    padding-inline: 20px;
+  }
+  @media (min-width: 768px) {
+    .d5-wrap {
+      padding-inline: 40px;
+    }
+  }
+
+  /* header: transparent at the top, veil + rule + soft shadow once the page is scrolled */
+  .d5-nav {
+    border-bottom: 1px solid transparent;
+    transition-property: background-color, border-color, box-shadow;
+    transition-duration: 240ms;
+    transition-timing-function: var(--ease-out);
+  }
+  .d5-nav.is-scrolled {
+    background: color-mix(in oklab, var(--background) 82%, transparent);
+    backdrop-filter: blur(14px) saturate(1.15);
+    -webkit-backdrop-filter: blur(14px) saturate(1.15);
+    border-color: var(--border);
+    box-shadow: 0 12px 32px -18px rgb(0 0 0 / 0.9);
+  }
+  .d5-navlink {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--muted-foreground);
+    transition: color 150ms ease;
+  }
+  /* current section (scroll-spy): full-opacity text and an acid dot under the link */
+  .d5-navlink::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 6px;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: var(--acid);
+    opacity: 0;
+    scale: 0.4;
+    transition:
+      opacity 200ms var(--ease-out),
+      scale 200ms var(--ease-out);
+  }
+  .d5-navlink[aria-current="true"],
+  .d5-navlink[aria-current="page"] {
+    color: var(--foreground);
+  }
+  .d5-navlink[aria-current="true"]::after,
+  .d5-navlink[aria-current="page"]::after {
+    opacity: 1;
+    scale: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .d5-navlink:hover {
+      color: var(--foreground);
+    }
+  }
+  /* panels that grow from their button (Tools menu): 200 ms to open, 150 ms to close */
+  .d5-pop {
+    transform-origin: var(--transform-origin);
+    transition:
+      opacity 200ms var(--ease-out),
+      scale 200ms var(--ease-out),
+      translate 200ms var(--ease-out);
+  }
+  .d5-pop[data-starting-style] {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 -4px;
+  }
+  .d5-pop[data-ending-style] {
+    opacity: 0;
+    scale: 0.98;
+    transition-duration: 150ms;
+  }
+  .d5-footlink[aria-current="page"] {
+    color: var(--foreground);
+  }
+  .d5-footlink {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: var(--muted-foreground);
+    transition: color 150ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .d5-footlink:hover {
+      color: var(--foreground);
+    }
+  }
+
+  /* Documentation (/docs) */
+  .d5-doclink {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    padding-inline: 12px;
+    font-size: 14px;
+    line-height: 1.3;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+    transition: color 150ms ease;
+  }
+  .d5-doclink[aria-current] {
+    color: var(--foreground);
+    box-shadow: inset 0 -2px 0 var(--acid);
+  }
+  @media (min-width: 768px) {
+    .d5-doclink {
+      min-height: 36px;
+      margin-left: -1px;
+      padding-inline: 16px;
+      white-space: normal;
+      border-left: 1px solid transparent;
+    }
+    .d5-doclink[aria-current] {
+      box-shadow: none;
+      border-left-color: var(--acid);
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .d5-doclink:hover {
+      color: var(--foreground);
+    }
+  }
+  .d5-prose {
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+  .d5-prose strong {
+    font-weight: 500;
+    color: var(--foreground);
+  }
+  .d5-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.86em;
+    padding: 1px 5px;
+    background: var(--muted);
+    border: 1px solid var(--border);
+    color: var(--foreground);
+    overflow-wrap: anywhere;
+  }
+  .d5-inlink {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklch, var(--acid) 70%, transparent);
+    text-underline-offset: 3px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .d5-inlink:hover {
+      text-decoration-color: var(--acid);
+    }
+  }
+  .d5-steps {
+    counter-reset: step;
+    display: grid;
+    gap: 14px;
+  }
+  .d5-steps > li {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 36px 1fr;
+  }
+  .d5-steps > li::before {
+    content: counter(step, decimal-leading-zero);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    line-height: 28px;
+    color: var(--acid);
+  }
+  .d5-bullets {
+    display: grid;
+    gap: 10px;
+  }
+  .d5-bullets > li {
+    position: relative;
+    padding-left: 22px;
+  }
+  .d5-bullets > li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.72em;
+    width: 6px;
+    height: 6px;
+    background: var(--acid);
+  }
+  .d5-table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .d5-table th,
+  .d5-table td {
+    padding: 12px 14px 12px 0;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border);
+  }
+  .d5-table thead th {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--faint);
+  }
+  .d5-table th,
+  .d5-table td {
+    overflow-wrap: normal;
+    hyphens: none;
+  }
+  .d5-table tbody th {
+    min-width: 120px;
+    font-weight: 500;
+    color: var(--foreground);
+  }
+  .d5-details {
+    border: 1px solid var(--border);
+    background: color-mix(in oklch, var(--card) 60%, transparent);
+    padding: 0 16px;
+  }
+  .d5-details > summary {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    list-style: none;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--foreground);
+  }
+  .d5-details > summary::-webkit-details-marker {
+    display: none;
+  }
+  .d5-details > summary::before {
+    content: "+";
+    width: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--acid);
+  }
+  .d5-details[open] > summary::before {
+    content: "–";
+  }
+  .d5-details > div {
+    padding-bottom: 16px;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* hero entrance (CSS, without waiting for JS), readable before 600 ms:
+     tag → title line by line → subtitle → buttons → stats row */
+  .d5-line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+  }
+  .d5-line > span {
+    display: inline-block;
+    animation: d5-lineup 820ms var(--ease-out-expo) both;
+    animation-delay: var(--d, 0ms);
+  }
+  .d5-in {
+    animation: d5-rise 640ms var(--ease-out) both;
+    animation-delay: var(--d, 0ms);
+  }
+  @keyframes d5-lineup {
+    from {
+      transform: translateY(108%);
+    }
+  }
+  @keyframes d5-rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+      filter: blur(4px);
+    }
+  }
+  @keyframes d5-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* instrument band (real figures + "Works with"): solid background, the matter passes behind */
+  .d5-band {
+    position: relative;
+    background: var(--background);
+  }
+  /* 1 column (< 640): tag / figure rows; 2 × 2 (640-1023); 4 columns (≥ 1024) */
+  .d5-stat {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0 16px;
+  }
+  .d5-stat + .d5-stat {
+    border-top: 1px solid var(--border);
+  }
+  @media (min-width: 640px) {
+    .d5-stat {
+      display: block;
+      padding: 24px 32px 30px 0;
+    }
+    .d5-stat + .d5-stat {
+      border-top: 0;
+    }
+    .d5-stat:nth-child(even) {
+      border-left: 1px solid var(--border);
+      padding-left: 32px;
+    }
+    .d5-stat:nth-child(n + 3) {
+      border-top: 1px solid var(--border);
+    }
+  }
+  @media (min-width: 1024px) {
+    .d5-stat + .d5-stat {
+      border-left: 1px solid var(--border);
+      padding-left: 32px;
+    }
+    .d5-stat:nth-child(n + 3) {
+      border-top: 0;
+    }
+  }
+  .d5-statnum {
+    margin-top: 0;
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    font-stretch: 118%;
+    font-size: 2rem;
+    line-height: 1;
+    font-weight: 320;
+    letter-spacing: -0.03em;
+  }
+  @media (min-width: 640px) {
+    .d5-statnum {
+      margin-top: 12px;
+      font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+    }
+  }
+
+  /* "Works with": 4 brands, static row (no marquee for 4 logos) */
+  .d5-wallet {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: color-mix(in oklab, var(--foreground) 82%, transparent);
+    transition: color 150ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .d5-wallet:hover {
+      color: var(--foreground);
+    }
+  }
+
+  /* benefits: 4 columns; a short marker at the top of each column instead of rules that overrun the text */
+  /* benefits: no more small vertical ticks under the rule (they read as artifacts) */
+  .d5-benefit {
+    padding-top: 28px;
+  }
+
+  /* How it works: readable list by default, stacked steps when pinning runs */
+  .d5-step + .d5-step {
+    margin-top: 40px;
+  }
+  [data-motion="live"] .d5-howsteps {
+    display: grid;
+  }
+  [data-motion="live"] .d5-step {
+    grid-area: 1 / 1;
+    margin-top: 0;
+    opacity: 0;
+    transform: translateY(12px);
+    visibility: hidden;
+    transition:
+      opacity 240ms var(--ease-out),
+      transform 520ms var(--ease-out),
+      visibility 0s linear 240ms;
+  }
+  [data-motion="live"] .d5-step[data-active] {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    transition:
+      opacity 380ms var(--ease-out) 80ms,
+      transform 620ms var(--ease-out) 80ms,
+      visibility 0s;
+  }
+  .d5-stepdot {
+    min-width: 52px;
+    padding-top: 8px;
+    border-top: 2px solid oklch(1 0 0 / 0.18);
+    color: var(--faint);
+    transition:
+      border-color 300ms var(--ease-out),
+      color 300ms var(--ease-out);
+  }
+  .d5-stepdot[data-active] {
+    border-color: var(--acid);
+    color: var(--foreground);
+  }
+
+  /* scenarios: card with a visual, hover lights the frame without lifting the card */
+  .d5-scenario {
+    box-shadow: 0 0 0 1px var(--border);
+    transition: box-shadow 200ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .d5-scenario:hover {
+      box-shadow: 0 0 0 1px oklch(1 0 0 / 0.26);
+    }
+  }
+  .d5-outcome {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .d5-outcome::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex: none;
+  }
+  .d5-outcome[data-outcome="stay"]::before {
+    background: var(--acid);
+  }
+  .d5-outcome[data-outcome="locked"]::before {
+    box-shadow: inset 0 0 0 1.5px var(--foreground);
+  }
+}
+
+/* ------------------------------------------------------------------ scanner (/tools/quantum-scanner) */
+@layer components {
+  /* static image of the field, same framing as the scene: wider than 16:10 → full height, sides in background black */
+  .d5-still {
+    object-fit: cover;
+  }
+  @media (min-aspect-ratio: 16/10) {
+    .d5-still {
+      object-fit: contain;
+    }
+  }
+  /* clickable examples: sharp rectangles like the buttons, 44 px touch target */
+  .d5-example {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--muted-foreground);
+    background: color-mix(in oklab, var(--background) 70%, transparent);
+    transition:
+      color 150ms ease,
+      border-color 150ms ease,
+      scale 150ms var(--ease-out);
+  }
+  @media (pointer: coarse) {
+    .d5-example {
+      height: 44px;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .d5-example:hover:not(:disabled) {
+      color: var(--foreground);
+      border-color: oklch(1 0 0 / 0.4);
+    }
+  }
+  .d5-example:active:not(:disabled) {
+    scale: 0.97;
+  }
+  .d5-example:disabled {
+    opacity: 0.55;
+  }
+
+  /* result block: same frame as the home cards (rule, no shadow, no side bar) */
+  .d5-result {
+    box-shadow: 0 0 0 1px var(--border);
+    animation: d5-rise 420ms var(--ease-out) both;
+  }
+  /* the grade: a letter in an instrument square; acid = key hidden or protected, red = funds exposed */
+  .d5-grade {
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    border: 1px solid oklch(1 0 0 / 0.3);
+    border-radius: 2px;
+    font-stretch: 125%;
+    font-weight: 360;
+    font-size: 56px;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 399px) {
+    .d5-grade {
+      width: 64px;
+      height: 64px;
+      font-size: 42px;
+    }
+  }
+  @media (min-width: 640px) {
+    .d5-grade {
+      width: 112px;
+      height: 112px;
+      font-size: 76px;
+    }
+  }
+  .d5-grade.d5-grade-sm {
+    width: 64px;
+    height: 64px;
+    font-size: 40px;
+  }
+  .d5-grade[data-tone="acid"] {
+    color: var(--acid);
+    border-color: color-mix(in oklab, var(--acid) 55%, transparent);
+    background: color-mix(in oklab, var(--acid) 6%, transparent);
+  }
+  .d5-grade[data-tone="danger"] {
+    color: var(--destructive-ink);
+    border-color: color-mix(in oklab, var(--destructive) 60%, transparent);
+    background: color-mix(in oklab, var(--destructive) 8%, transparent);
+  }
+  .d5-grade-tag {
+    color: var(--muted-foreground);
+  }
+  .d5-grade-tag[data-tone="acid"] {
+    color: var(--acid);
+  }
+  .d5-grade-tag[data-tone="danger"] {
+    color: var(--destructive-ink);
+  }
+  .d5-total {
+    font-size: 1.375rem;
+    line-height: 1.2;
+    font-weight: 450;
+    font-stretch: 112%;
+    letter-spacing: -0.015em;
+  }
+  .d5-total[data-tone="danger"] {
+    color: var(--destructive-ink);
+  }
+  .d5-total[data-tone="acid"] {
+    color: var(--acid);
+  }
+  /* list bullets: a dot (the site's visual grammar), hollow for findings, filled for what to do */
+  .d5-point {
+    position: relative;
+    padding-left: 20px;
+  }
+  .d5-point::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.62em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.25px oklch(1 0 0 / 0.55);
+  }
+  .d5-point[data-tone="todo"] {
+    color: var(--foreground);
+  }
+  .d5-point[data-tone="todo"]::before {
+    box-shadow: none;
+    background: var(--foreground);
+  }
+  /* grades: 5 cells separated by rules, like the home stats band */
+  .d5-gradecell {
+    padding: 24px 0 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  @media (min-width: 640px) {
+    .d5-gradecell {
+      padding: 28px 28px 32px 0;
+    }
+    .d5-gradecell:nth-child(even) {
+      padding-left: 28px;
+      border-left: 1px solid var(--border);
+    }
+  }
+  @media (min-width: 1024px) {
+    .d5-gradecell {
+      padding: 32px 24px 36px;
+      border-bottom: 0;
+    }
+    .d5-gradecell:first-child {
+      padding-left: 0;
+    }
+    .d5-gradecell + .d5-gradecell {
+      border-left: 1px solid var(--border);
+    }
+  }
+}
+
+/* Reduced motion: less and gentler, not zero. Keep the fades that aid understanding,
+   remove all movement (title, rises, position transitions). */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .d5-line > span {
+    animation-name: d5-fade;
+    animation-duration: 300ms;
+  }
+  .d5-in {
+    animation-name: d5-fade;
+    animation-duration: 300ms;
+  }
+  [data-motion] .d5-step {
+    transform: none !important;
+  }
+  [data-slot="accordion-content"] {
+    transition-property: opacity !important;
+  }
+  .d5-pop[data-starting-style],
+  .d5-pop[data-ending-style] {
+    scale: 1;
+    translate: none;
+  }
+  .d5-result {
+    animation-name: d5-fade;
+  }
+  /* components (tw-animate-css): the fade stays, slide and zoom go */
+  .animate-in,
+  .animate-out {
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-enter-scale: 1 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+    --tw-exit-scale: 1 !important;
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* App "Live activity" bar: continuous scroll, paused on hover and focus, absent with reduced motion. */
+@keyframes svq-ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.svq-ticker {
+  animation: svq-ticker var(--svq-ticker-duration, 60s) linear infinite;
+}
+.svq-ticker-wrap:hover .svq-ticker,
+.svq-ticker-wrap:focus-within .svq-ticker {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .svq-ticker {
+    animation: none;
+  }
+}

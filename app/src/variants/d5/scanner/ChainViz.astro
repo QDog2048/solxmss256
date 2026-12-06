@@ -1,0 +1,64 @@
+---
+/**
+ * Dot visuals of the three chains (SVG served in the HTML, no JS): same grammar as the home page
+ * mini-visuals (off dots, on dots), in white only. One key = a cluster of 36 dots.
+ * - bitcoin: the key folded into a hash (frame), then unfolded after the first spend;
+ * - evm: one key linked to six chains;
+ * - solana: the address and the key are the same drawing.
+ */
+interface Props {
+  kind: "bitcoin" | "evm" | "solana";
+  label: string;
+}
+const { kind, label } = Astro.props;
+const W = 320;
+const H = 140;
+const rnd = (n: number) => {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+/** key cluster: 36 dots spread across a disc (Vogel spiral + slight noise), centered at (cx, cy) */
+const key = (cx: number, cy: number, r: number, seed = 1) =>
+  Array.from({ length: 36 }, (_, i) => {
+    const a = i * 2.39996 + seed;
+    const d = Math.sqrt((i + 0.5) / 36) * r;
+    return { x: cx + Math.cos(a) * d + (rnd(i * 3 + seed) - 0.5) * 3, y: cy + Math.sin(a) * d + (rnd(i * 7 + seed) - 0.5) * 3 };
+  });
+const f = (n: number) => n.toFixed(1);
+type Dot = { x: number; y: number; r: number; o: number };
+const dots: Dot[] = [];
+const lines: { x1: number; y1: number; x2: number; y2: number; o: number; dash?: string }[] = [];
+const rings: { x: number; y: number; r: number; o: number }[] = [];
+const rects: { x: number; y: number; w: number; h: number; o: number }[] = [];
+if (kind === "bitcoin") {
+  // hash: tight 6x6 grid, off dots, inside a frame
+  for (let i = 0; i < 36; i++) dots.push({ x: 72 + (i % 6) * 7.5 - 18.75, y: 70 + Math.floor(i / 6) * 7.5 - 18.75, r: 1.3, o: 0.38 });
+  rects.push({ x: 42, y: 40, w: 60, h: 60, o: 0.32 });
+  lines.push({ x1: 118, y1: 70, x2: 178, y2: 70, o: 0.4, dash: "2 4" });
+  lines.push({ x1: 172, y1: 65, x2: 178, y2: 70, o: 0.4 }, { x1: 172, y1: 75, x2: 178, y2: 70, o: 0.4 });
+  dots.push(...key(244, 70, 44, 2).map((p) => ({ ...p, r: 2.2, o: 0.9 })));
+} else if (kind === "evm") {
+  const nodes = Array.from({ length: 6 }, (_, i) => {
+    const a = (i / 6) * Math.PI * 2 - Math.PI / 2 + Math.PI / 6;
+    return { x: 160 + Math.cos(a) * 118, y: 70 + Math.sin(a) * 52 };
+  });
+  for (const n of nodes) lines.push({ x1: 160, y1: 70, x2: n.x, y2: n.y, o: 0.22 });
+  for (const n of nodes) {
+    rings.push({ x: n.x, y: n.y, r: 7, o: 0.55 });
+    dots.push({ x: n.x, y: n.y, r: 2.2, o: 0.9 });
+  }
+  dots.push(...key(160, 70, 26, 4).map((p) => ({ ...p, r: 2, o: 0.92 })));
+} else {
+  // same drawing twice: the address (left) is the key (right)
+  const a = key(92, 70, 40, 7);
+  dots.push(...a.map((p) => ({ ...p, r: 2.2, o: 0.9 })));
+  dots.push(...a.map((p) => ({ x: p.x + 136, y: p.y, r: 2.2, o: 0.9 })));
+  lines.push({ x1: 150, y1: 65, x2: 170, y2: 65, o: 0.55 }, { x1: 150, y1: 75, x2: 170, y2: 75, o: 0.55 });
+}
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} class="h-full w-full text-foreground" preserveAspectRatio="xMidYMid meet">
+  {rects.map((r) => <rect x={r.x} y={r.y} width={r.w} height={r.h} fill="none" stroke="currentColor" stroke-opacity={r.o} stroke-width="1" />)}
+  {lines.map((l) => <line x1={f(l.x1)} y1={f(l.y1)} x2={f(l.x2)} y2={f(l.y2)} stroke="currentColor" stroke-opacity={l.o} stroke-width="1" stroke-dasharray={l.dash} stroke-linecap="round" />)}
+  {rings.map((r) => <circle cx={f(r.x)} cy={f(r.y)} r={r.r} fill="none" stroke="currentColor" stroke-opacity={r.o} stroke-width="1" />)}
+  {dots.map((d) => <circle cx={f(d.x)} cy={f(d.y)} r={d.r} fill="currentColor" fill-opacity={d.o} />)}
+</svg>

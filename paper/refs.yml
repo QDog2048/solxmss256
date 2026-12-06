@@ -1,0 +1,200 @@
+shor1997:
+  type: article
+  title: Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer
+  author: Shor, Peter W.
+  date: 1997
+  parent:
+    type: periodical
+    title: SIAM Journal on Computing
+    volume: 26
+    issue: 5
+
+grover1996:
+  type: article
+  title: A fast quantum mechanical algorithm for database search
+  author: Grover, Lov K.
+  date: 1996
+  parent:
+    type: proceedings
+    title: Proceedings of the 28th Annual ACM Symposium on Theory of Computing (STOC)
+
+roetteler2017:
+  type: article
+  title: Quantum Resource Estimates for Computing Elliptic Curve Discrete Logarithms
+  author: ["Roetteler, Martin", "Naehrig, Michael", "Svore, Krysta M.", "Lauter, Kristin"]
+  date: 2017
+  url: https://arxiv.org/abs/1706.06752
+  serial-number:
+    arxiv: "1706.06752"
+
+gidney2025:
+  type: article
+  title: How to factor 2048 bit RSA integers with less than a million noisy qubits
+  author: Gidney, Craig
+  date: 2025
+  url: https://arxiv.org/abs/2505.15917
+  serial-number:
+    arxiv: "2505.15917"
+
+willow2024:
+  type: web
+  title: Meet Willow, our state-of-the-art quantum chip
+  author: Neven, Hartmut
+  date: 2024
+  url: https://blog.google/technology/research/google-willow-quantum-chip/
+
+rfc8391:
+  type: report
+  title: "XMSS: eXtended Merkle Signature Scheme (RFC 8391)"
+  author: ["Hülsing, Andreas", "Butin, Denis", "Gazdag, Stefan", "Rijneveld, Joost", "Mohaisen, Aziz"]
+  date: 2018
+  url: https://www.rfc-editor.org/rfc/rfc8391
+
+fips205:
+  type: report
+  title: "Stateless Hash-Based Digital Signature Standard (FIPS 205)"
+  author: "National Institute of Standards and Technology"
+  date: 2024
+  url: https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf
+
+fips202:
+  type: report
+  title: "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+  author: "National Institute of Standards and Technology"
+  date: 2015
+
+nistir8547:
+  type: report
+  title: "Transition to Post-Quantum Cryptography Standards (NIST IR 8547, initial public draft)"
+  author: "National Institute of Standards and Technology"
+  date: 2024
+  url: https://nvlpubs.nist.gov/nistpubs/ir/2024/NIST.IR.8547.ipd.pdf
+
+dkkw25:
+  type: article
+  title: Hash-Based Multi-Signatures for Post-Quantum Ethereum
+  author: ["Drake, Justin", "Khovratovich, Dmitry", "Kudinov, Mikhail", "Wagner, Benedikt"]
+  date: 2025
+  url: https://eprint.iacr.org/2025/055
+  parent:
+    type: repository
+    title: IACR Cryptology ePrint Archive, 2025/055
+
+rfc6979:
+  type: report
+  title: "Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA) (RFC 6979)"
+  author: Pornin, Thomas
+  date: 2013
+  url: https://www.rfc-editor.org/rfc/rfc6979
+
+bip39:
+  type: report
+  title: "BIP 39: Mnemonic code for generating deterministic keys"
+  author: ["Palatinus, Marek", "Rusnak, Pavol", "Voisine, Aaron", "Bowe, Sean"]
+  date: 2013
+  url: https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki
+
+solanaxmss:
+  type: repository
+  title: "solana-xmss 0.1.0: many-time DKKW25 XMSS signatures for Solana programs"
+  author: "Blueshift"
+  date: 2026
+  url: https://github.com/blueshift-gg/solana-xmss
+
+solanawinternitz:
+  type: repository
+  title: "solana-winternitz 0.3.0"
+  author: "Blueshift"
+  date: 2026
+  url: https://github.com/blueshift-gg/solana-winternitz
+
+winternitzvault:
+  type: repository
+  title: Solana Winternitz Vault
+  author: Little, Dean
+  date: 2025
+  url: https://github.com/deanmlittle/solana-winternitz-vault
+
+pinocchio:
+  type: repository
+  title: "Pinocchio: zero-dependency library to write Solana programs"
+  author: "Anza"
+  url: https://github.com/anza-xyz/pinocchio
+
+chaincode2025:
+  type: report
+  title: "Bitcoin and Quantum Computing: Current Status and Future Directions"
+  author: "Chaincode Labs"
+  date: 2025
+  url: https://chaincode.com/bitcoin-post-quantum.pdf
+
+bip360:
+  type: report
+  title: "BIP 360: Pay to Merkle Root (P2MR)"
+  author: "Bitcoin Improvement Proposals"
+  url: https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki
+
+buterin2024:
+  type: web
+  title: How to hard-fork to save most users' funds in a quantum emergency
+  author: Buterin, Vitalik
+  date: 2024
+  url: https://ethresear.ch/t/how-to-hard-fork-to-save-most-users-funds-in-a-quantum-emergency/18901
+
+a16z:
+  type: web
+  title: "Quantum computing and blockchains: Matching urgency to actual threats"
+  author: "a16z crypto"
+  url: https://a16zcrypto.com/posts/article/quantum-computing-misconceptions-realities-blockchains-planning-migrations/
+
+helius:
+  type: web
+  title: What Would Solana Need to Change to Become Quantum Ready?
+  author: "Helius"
+  url: https://www.helius.dev/blog/solana-post-quantum-cryptography
+
+solanapq:
+  type: web
+  title: Solana is going post-quantum
+  author: "Solana Foundation"
+  url: https://solana.com/news/solana-is-going-post-quantum
+
+cloudflarepq:
+  type: web
+  title: The state of the post-quantum Internet
+  author: "Cloudflare"
+  date: 2024
+  url: https://blog.cloudflare.com/pq-2024/
+
+phantom407:
+  type: web
+  title: "phantom-connect-sdk issue 407: version 1 transactions"
+  author: "Phantom"
+  date: 2026
+  url: https://github.com/phantom/phantom-connect-sdk/issues/407
+
+ledger248:
+  type: web
+  title: "app-solana issue 248: version 1 transactions"
+  author: "Ledger"
+  url: https://github.com/LedgerHQ/app-solana/issues/248
+
+squadsfalcon:
+  type: web
+  title: Squads builder says Falcon-512 post-quantum multisig voting has been tested on Solana mainnet
+  author: "Solana Compass"
+  date: 2026
+  url: https://solanacompass.com/news/squads-builder-says-falcon-512-post-quantum-multisig-voting-has-been-tested-on-solana-mainnet
+
+winternitzflaw:
+  type: web
+  title: "Winternitz Shield: tool for the missing checksum in solana-winternitz v0.1"
+  author: "Solana Compass"
+  url: https://solanacompass.com/news/winternitz-shield-solana-foundation-researcher-releases-tool-for-the-missing-checksum-in-solana-winternitz-v01
+
+squadsv4:
+  type: repository
+  title: "Squads Protocol v4: multisig program for Solana"
+  author: "Squads Protocol"
+  date: 2026
+  url: https://github.com/Squads-Protocol/v4

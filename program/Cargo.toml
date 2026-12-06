@@ -1,0 +1,46 @@
+[package]
+name = "quantum-vault"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[features]
+default = []
+# Exactly one network, chosen at compile time: its genesis hash goes into
+# every signed message. Without a feature, the build fails.
+mainnet = []
+devnet = []
+localnet = []
+
+[dependencies]
+pinocchio = { version = "=0.12.0", default-features = false, features = ["cpi", "copy"] }
+pinocchio-system = "=0.7.1"
+solana-xmss = { version = "=0.1.0", default-features = false }
+solana-winternitz = { version = "=0.3.0", default-features = false }
+solana-keccak-hasher = { version = "=3.1.0", default-features = false, features = ["sha3"] }
+
+# Off-chain only (tests): PDA derivation without syscalls.
+[target.'cfg(not(target_os = "solana"))'.dependencies]
+solana-address = { version = "2.9", features = ["curve25519"] }
+
+[dev-dependencies]
+mollusk-svm = "=0.18.1"
+solana-xmss = { version = "=0.1.0", features = ["sign"] }
+solana-account = "5"
+solana-instruction = "4"
+solana-pubkey = "4.1"
+sha3 = "0.10"
+solana-stake-interface = { version = "=5.1.1", features = ["bincode", "sysvar"] }
+solana-vote-interface = { version = "9", features = ["bincode"] }
+bincode = "1"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1

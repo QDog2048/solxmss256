@@ -1,0 +1,11 @@
+---
+import Layout from "@/variants/d5/Layout.astro";
+import App from "@/variants/d5/app/App.tsx";
+---
+<Layout
+  title="Your vault, two keys per withdrawal | SafeVaultQ"
+  description="Open your SafeVaultQ vault: deposit SOL, stake it and withdraw with your wallet plus a post-quantum signature from your 24-word phrase."
+  path="/app"
+>
+  <App client:only="react" />
+</Layout>

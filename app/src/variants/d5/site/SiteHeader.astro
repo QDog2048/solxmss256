@@ -1,0 +1,50 @@
+---
+/**
+ * Top bar shared by the home page and tool pages: same logo, same links, same "Open app".
+ * - home (`current` absent): anchors `#how`…, scroll-spy (`data-spy`) and scroll veil driven by
+ *   LandingField;
+ * - other page (`current` = its path): anchors to `/#how`…, "Tools" marked as the current section, scroll
+ *   veil handled by the small script below.
+ * "Tools" menu: NavigationMenu island on desktop only; on mobile, the Tools section of the menu (MobileNav).
+ */
+import MobileNav from "../landing/MobileNav.tsx";
+import ToolsMenu from "./ToolsMenu.tsx";
+import { NAV } from "../landing/content.ts";
+import { MARK } from "../logo.ts";
+import { buttonVariants } from "../ui/button.tsx";
+import { cn } from "cn";
+
+interface Props {
+  current?: string;
+}
+const { current } = Astro.props;
+const base = current ? "/" : "";
+---
+<a
+  href="#main"
+  class="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:top-3 focus-visible:left-3 focus-visible:z-50 focus-visible:inline-flex focus-visible:h-11 focus-visible:items-center focus-visible:bg-primary focus-visible:px-4 focus-visible:text-sm focus-visible:font-medium focus-visible:text-primary-foreground"
+>Skip to content</a>
+<header data-nav data-veil={current ? "" : undefined} class="d5-nav fixed inset-x-0 top-0 z-40">
+  <nav class="d5-wrap flex h-16 items-center" aria-label="Main">
+    <a href="/" class="-ml-1 flex h-11 items-center gap-2.5 px-1 text-foreground" aria-label="SafeVaultQ home">
+      <span class="size-6" set:html={MARK()} />
+      <span class="text-[15px] leading-5 font-medium whitespace-nowrap [font-stretch:118%] tracking-[-0.01em]">SafeVaultQ</span>
+    </a>
+    <ul class="ml-auto hidden items-center gap-1 md:flex">
+      {NAV.map((n) => <li><a class="d5-navlink" href={`${base}#${n.id}`} data-spy={current ? undefined : n.id}>{n.label}</a></li>)}
+      <li><ToolsMenu client:media="(min-width: 768px)" current={current} /></li>
+      <li><a class="d5-navlink" href="/docs" aria-current={current === "/docs" ? "page" : undefined}>Docs</a></li>
+    </ul>
+    <a href="/app" class={cn(buttonVariants({ size: "default" }), "ml-auto max-[359px]:px-3 md:ml-5")}>Open app</a>
+    <MobileNav client:media="(max-width: 767px)" current={current} triggerClass={cn(buttonVariants({ variant: "ghost", size: "icon-lg" }), "-mr-2 ml-1 text-foreground md:hidden")} />
+  </nav>
+</header>
+<script>
+  // header veil once the top of the page is left (pages with data-veil; on the home page, LandingField handles it)
+  const nav = document.querySelector("[data-nav][data-veil]");
+  if (nav) {
+    const sync = () => nav.classList.toggle("is-scrolled", window.scrollY > 24);
+    addEventListener("scroll", sync, { passive: true });
+    sync();
+  }
+</script>

@@ -1,0 +1,7 @@
+---
+import Layout from "@/variants/d5/Layout.astro";
+import RenderStage from "@/variants/d5/field/RenderStage.tsx";
+---
+<Layout title="SafeVaultQ render bench" description="Internal render bench for the d5 particle field images." path="/d5/render" noindex>
+  <RenderStage client:only="react" />
+</Layout>

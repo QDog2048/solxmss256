@@ -1,0 +1,14 @@
+node_modules/
+target/
+dist/
+dist-*/
+.astro/
+.env
+.env.*
+!env.example
+*.log
+.DS_Store
+test-ledger/
+devnet/
+localnet/
+*keypair*.json

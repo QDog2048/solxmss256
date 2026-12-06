@@ -1,0 +1,186 @@
+---
+/**
+ * Quantum exposure scanner: tool at the top, indexable content below (served HTML, no JS).
+ * The API is on the same origin (/api/scan): the CSP does not change. The address never reaches the server
+ * in the page URL (fragment #a=…).
+ */
+import Layout from "@/variants/d5/Layout.astro";
+import SiteHeader from "@/variants/d5/site/SiteHeader.astro";
+import SiteFooter from "@/variants/d5/site/SiteFooter.astro";
+import Scanner from "@/variants/d5/scanner/Scanner.tsx";
+import ScannerField from "@/variants/d5/scanner/ScannerField.tsx";
+import ChainViz from "@/variants/d5/scanner/ChainViz.astro";
+import Faq from "@/variants/d5/landing/Faq.tsx";
+import { CHAINS, GRADES, LIMITS, SCANNER_FAQ } from "@/variants/d5/scanner/content.ts";
+import { buttonVariants } from "@/variants/d5/ui/button.tsx";
+import { cn } from "cn";
+
+const PATH = "/tools/quantum-scanner";
+const title = "Quantum wallet scanner: is your key exposed? | SafeVaultQ";
+const description =
+  "Paste a Bitcoin, Ethereum or Solana address to see if its public key is already on-chain, what it holds and how to reduce your quantum risk.";
+const site = Astro.site?.origin ?? "https://safevaultq.com";
+const url = new URL(PATH, site).href;
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "SafeVaultQ quantum exposure scanner",
+    url,
+    description,
+    applicationCategory: "SecurityApplication",
+    operatingSystem: "Any",
+    browserRequirements: "Requires JavaScript",
+    isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    publisher: { "@type": "Organization", name: "SafeVaultQ", url: new URL("/", site).href },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: SCANNER_FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "SafeVaultQ", item: new URL("/", site).href },
+      { "@type": "ListItem", position: 2, name: "Quantum scanner", item: url },
+    ],
+  },
+];
+const mainnet = import.meta.env.PUBLIC_QV_CLUSTER === "mainnet";
+---
+<Layout title={title} description={description} path={PATH} jsonLd={jsonLd} bodyClass="d5-scanner">
+  <SiteHeader current={PATH} />
+
+  {/* Matter: below 1280 px, static dust (image, no JS); above, the tree to the right of the first screen
+       (fallback image with the same framing as the scene, then the scene fading in, reacting to the result). */}
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 xl:hidden">
+    <picture>
+      <source media="(min-width: 768px)" srcset="/d5/field-dust-d.webp" />
+      <img src="/d5/field-dust-m.webp" alt="" width="390" height="844" class="size-full object-cover" decoding="async" />
+    </picture>
+  </div>
+  <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 -z-10 hidden h-svh overflow-hidden [mask-image:linear-gradient(to_bottom,black_70%,transparent)] xl:block">
+    <img src="/d5/field-tree-d.webp" alt="" width="1440" height="900" loading="lazy" decoding="async" class="d5-still size-full" />
+    <ScannerField client:media="(min-width: 1280px)" />
+  </div>
+
+  <main id="main" tabindex="-1" class="outline-none">
+    <section id="top" aria-labelledby="scan-h1" class="relative">
+      <div class="d5-wrap grid pt-28 pb-24 md:pt-32 xl:min-h-svh xl:grid-cols-[minmax(0,min(46%,600px))_1fr] xl:pb-28">
+        <div class="min-w-0 max-w-[720px]">
+          <p class="d5-tag d5-in text-muted-foreground" style="--d:0ms">[ Tools · Quantum scanner ]</p>
+          <h1 id="scan-h1" class="d5-display d5-in mt-5 max-w-[13ch] text-[clamp(2.375rem,5vw,4.5rem)]!" style="--d:70ms">
+            Check your wallet’s quantum exposure
+          </h1>
+          <p class="d5-lead d5-in mt-6 max-w-[44ch] text-muted-foreground" style="--d:180ms">
+            Paste a Bitcoin, EVM or Solana address. You see if its public key is already on-chain, what it holds and what to do.
+          </p>
+          <div class="d5-in mt-10" style="--d:260ms">
+            <Scanner client:load />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* CHAINS */}
+    <section id="chains" aria-labelledby="chains-title" class="d5-section d5-band relative border-t border-border">
+      <div class="d5-wrap">
+        <h2 id="chains-title" class="d5-title max-w-[20ch] text-[clamp(2rem,3.6vw,3.25rem)]">How each chain is judged</h2>
+        <p class="d5-lead mt-5 max-w-[56ch] text-muted-foreground">
+          A quantum computer attacks a public key, not a hash. The question is the same everywhere: is your key already out in the open?
+        </p>
+        <ul class="mt-12 grid gap-5 md:mt-14 lg:grid-cols-3 lg:grid-rows-[auto_auto_auto_1fr] lg:gap-y-0">
+          {CHAINS.map((c) => (
+            <li class="d5-scenario grid bg-card lg:row-span-4 lg:grid-rows-subgrid">
+              <div class="aspect-[16/7] border-b border-border px-6 py-5">
+                <ChainViz kind={c.viz} label={c.alt} />
+              </div>
+              <p class="d5-tag px-6 pt-6 text-muted-foreground md:px-7 md:pt-7">[ {c.name} ]</p>
+              <h3 class="d5-h3 mt-3 px-6 md:px-7">{c.title}</h3>
+              <ul class="mt-4 grid content-start gap-3 px-6 pb-7 md:px-7 md:pb-8">
+                {c.points.map((p) => <li class="d5-point d5-body text-muted-foreground">{p}</li>)}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    {/* GRADES */}
+    <section id="grades" aria-labelledby="grades-title" class="d5-section d5-band relative">
+      <div class="d5-wrap">
+        <h2 id="grades-title" class="d5-title max-w-[20ch] text-[clamp(2rem,3.6vw,3.25rem)]">What each grade means</h2>
+        <dl class="mt-12 grid border-t border-border sm:grid-cols-2 md:mt-14 lg:grid-cols-5">
+          {GRADES.map((g) => (
+            <div class="d5-gradecell">
+              <dt class="flex items-center gap-4 lg:block">
+                <span class="d5-grade d5-grade-sm" data-tone={g.tone} aria-hidden="true">{g.g}</span>
+                <span class="d5-h3 block text-[1.125rem]! lg:mt-6">
+                  <span class="sr-only">Grade {g.g === "—" ? "dash" : g.g === "?" ? "question mark" : g.g}: </span>{g.label}
+                </span>
+              </dt>
+              <dd class="d5-body mt-3 max-w-[40ch] text-muted-foreground">{g.text}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    {/* LIMITS */}
+    <section id="limits" aria-labelledby="limits-title" class="d5-section d5-band relative">
+      <div class="d5-wrap grid gap-10 md:grid-cols-[minmax(0,36%)_1fr] md:gap-16">
+        <div>
+          <h2 id="limits-title" class="d5-title text-[clamp(2rem,3.6vw,3.25rem)]">What the scan cannot see</h2>
+          <p class="d5-lead mt-4 max-w-[34ch] text-muted-foreground">It reads public chain data only. A clean result is a good sign, not a guarantee.</p>
+        </div>
+        <dl class="grid border-t border-border">
+          {LIMITS.map((l) => (
+            <div class="grid gap-1.5 border-b border-border py-5 sm:grid-cols-[minmax(0,15rem)_1fr] sm:gap-8">
+              <dt class="text-base leading-6 font-medium [font-stretch:108%]">{l.title}</dt>
+              <dd class="d5-body max-w-[60ch] text-muted-foreground">{l.text}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    {/* FAQ */}
+    <section id="questions" aria-labelledby="questions-title" class="d5-section d5-band relative">
+      <div class="d5-wrap grid gap-10 md:grid-cols-[minmax(0,36%)_1fr] md:gap-16">
+        <div class="md:sticky md:top-28 md:self-start">
+          <h2 id="questions-title" class="d5-title text-[clamp(2rem,3.6vw,3.25rem)]">Questions</h2>
+          <p class="d5-lead mt-4 max-w-[30ch] text-muted-foreground">About quantum risk, the grades and your privacy.</p>
+        </div>
+        <div>
+          <Faq client:visible items={SCANNER_FAQ} />
+        </div>
+      </div>
+    </section>
+
+    {/* FINAL CALL: same layout as the home page one (tree and two signatures on the left, text on the right) */}
+    <section id="start" aria-labelledby="start-title" class="relative flex min-h-[min(100svh,900px)] items-end overflow-hidden md:items-center">
+      <picture aria-hidden="true">
+        <source media="(min-width: 768px)" srcset="/d5/field-sign-d.webp" width="1440" height="900" />
+        <img src="/d5/field-sign-m.webp" alt="" width="390" height="844" loading="lazy" decoding="async" class="d5-still pointer-events-none absolute inset-0 -z-10 size-full" />
+      </picture>
+      <div class="d5-wrap grid pb-16 md:grid-cols-[1fr_minmax(0,46%)] md:py-24">
+        <div class="md:col-start-2">
+          <h2 id="start-title" class="d5-display text-[clamp(2.4rem,4.6vw,4.4rem)]!">Keep your SOL behind two keys</h2>
+          <p class="d5-lead mt-6 max-w-[40ch] text-muted-foreground">
+            A SafeVaultQ vault needs your wallet and a hash-based signature from a separate 24-word phrase for every withdrawal.
+          </p>
+          <div class="mt-9 flex flex-wrap gap-3">
+            <a href="/app" class={cn(buttonVariants({ size: "lg" }), "max-[359px]:px-3.5")}>Open app</a>
+            <a href="/#how" class={cn(buttonVariants({ size: "lg", variant: "outline" }), "max-[359px]:px-3.5")}>See how it works</a>
+          </div>
+          {!mainnet && <p class="d5-tag mt-6 text-faint">[ Beta on devnet · test SOL only ]</p>}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter current={PATH} />
+</Layout>
