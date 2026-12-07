@@ -1,0 +1,35 @@
+# SafeVaultQ
+
+> SafeVaultQ is a non-custodial vault for SOL on Solana mainnet. Every withdrawal, stake and unstake needs two signatures: the owner's usual Ed25519 wallet and a hash-based post-quantum signature (XMSS) made from a separate 24-word phrase. It is a beta: the code is not audited, and each vault accepts at most 100 SOL.
+
+Why a second key: on Solana, an address is an Ed25519 public key. A large enough quantum computer could derive the private key from it. No such computer exists today and nobody knows when one will. Hash-based signatures rely only on hash functions, which quantum computers are not known to break.
+
+Key facts:
+
+- Program (mainnet): BRACSSyp8qeN9znkE9TFXv99urTbzpcUxbV3CKbpj31L, live since 6 December 2026.
+- Non-custodial: only the owner, with both keys, can move SOL out of a vault. No admin withdrawal and no pause.
+- Signature: generalized XMSS tree (DKKW25) of 256 Winternitz one-time keys over Keccak-256, from the open-source solana-xmss library 0.1.0. Public key 41 bytes, signature 1,037 bytes, about 36,300 compute units to verify. Each key has 248 leaves for ordinary actions and 8 kept for renewal.
+- A 1,037-byte signature does not fit in one standard Solana transaction with its accounts, so each protected action uses two transactions approved in one wallet popup: the first writes 800 bytes to a write-once buffer, the second carries the rest and runs the checks.
+- Staking: SOL can be staked with any validator without leaving the vault's control, up to 8 stakes per vault.
+- Fees: vault creation 0.1 SOL (hard cap 0.5), withdrawal 0.2% (hard cap 1%), staking commission 10% of rewards (hard cap 20%), deposits free.
+- Optional rescue phrase: moves a vault to a new wallet after a 7-day wait that the owner can cancel.
+- Upgrades go through a 2-of-3 Squads multisig on Ledger hardware wallets, with a 7-day delay. The upgrade key will be removed after an external audit, before the deposit cap is lifted.
+- Source code: Apache 2.0, and the build reproduces the deployed program byte for byte.
+
+## Pages
+
+- [Home](https://safevaultq.com/): what the vault does, how it works, scenarios and FAQ
+- [Docs](https://safevaultq.com/docs): keys, rescue phrase, withdrawal flow, post-quantum signatures, staking, fees, security model, limits, verification
+- [Quantum wallet scanner](https://safevaultq.com/tools/quantum-scanner): checks whether a Bitcoin, Ethereum or Solana address has its public key exposed on-chain
+- [App](https://safevaultq.com/app): create and use a vault
+- [Beta terms and privacy](https://safevaultq.com/terms)
+
+## Technical
+
+- [Technical paper (PDF)](https://safevaultq.com/papers/safevaultq-technical-paper-v1.pdf): threat model, method, design, measurements and what the design does not protect
+- [Source code](https://github.com/QDog2048/solxmss256): program, SDK and site
+- [Security contact](https://safevaultq.com/.well-known/security.txt)
+
+## Optional
+
+- [X](https://x.com/QDog2048)

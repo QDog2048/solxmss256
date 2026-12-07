@@ -142,7 +142,7 @@ const sections: Section[] = [
       "When fewer than 20 uses are left, the app asks you to renew. Renewing keeps the same 24 words, moves your vault to the next key, and changes nothing else.",
     ],
     tech: [
-      `The scheme is a generalized XMSS tree (DKKW25) of 256 Winternitz one-time keys over Keccak-256, from the open-source ${ext("https://github.com/blueshift-gg/solana-xmss", "solana-xmss")} library, version 0.1.0. The public key is 41 bytes, a signature is 1,037 bytes, and verification costs about 36,500 compute units.`,
+      `The scheme is a generalized XMSS tree (DKKW25) of 256 Winternitz one-time keys over Keccak-256, from the open-source ${ext("https://github.com/blueshift-gg/solana-xmss", "solana-xmss")} library, version 0.1.0. The public key is 41 bytes, a signature is 1,037 bytes, and verification costs about 36,300 compute units in our measurements.`,
       "This is not the XMSS profile of RFC 8391, and the library has not been audited. Ed25519 stays required on every withdrawal for that reason: a bug in the post-quantum code alone cannot open the vault.",
       "The program only accepts a leaf higher than the last one used, so a leaf can never sign twice. Ordinary actions must use a leaf below 248. Renewal is signed by both the old key and the new one.",
       "Signing salts are derived from your phrase instead of drawn at random, so a retry gives the exact same signature. This choice will be reviewed in the audit.",

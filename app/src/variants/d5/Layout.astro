@@ -16,9 +16,16 @@ interface Props {
 const { title, description, path, jsonLd = [], noindex = false, bodyClass = "" } = Astro.props;
 const site = Astro.site?.origin ?? "https://safevaultq.com";
 const canonical = new URL(path, site).href;
-const og = new URL("/d5/og.png", site).href;
+const og = new URL("/d5/og.jpg", site).href;
 const ld = [
-  { "@context": "https://schema.org", "@type": "Organization", name: "SafeVaultQ", url: new URL("/", site).href, logo: new URL("/d5/favicon.svg", site).href },
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "SafeVaultQ",
+    url: new URL("/", site).href,
+    logo: new URL("/d5/icon-512.png", site).href,
+    sameAs: ["https://x.com/QDog2048", "https://github.com/QDog2048/solxmss256"],
+  },
   { "@context": "https://schema.org", "@type": "WebSite", name: "SafeVaultQ", url: new URL("/", site).href },
   ...jsonLd,
 ];
@@ -51,6 +58,7 @@ const devCsp = [
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/d5/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/d5/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/d5/apple-touch-icon.png" />

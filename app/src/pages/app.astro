@@ -7,5 +7,14 @@ import App from "@/variants/d5/app/App.tsx";
   description="Open your SafeVaultQ vault: deposit SOL, stake it and withdraw with your wallet plus a post-quantum signature from your 24-word phrase."
   path="/app"
 >
-  <App client:only="react" />
+  <App client:only="react">
+    {/* static fallback, replaced when the app loads: gives crawlers a heading and a summary */}
+    <div slot="fallback" class="sr-only">
+      <h1>Your SafeVaultQ vault</h1>
+      <p>
+        Connect your Solana wallet to open your vault. Deposit SOL, stake it with any validator and withdraw with two
+        keys: your wallet and a post-quantum signature from your 24-word phrase. The app needs JavaScript.
+      </p>
+    </div>
+  </App>
 </Layout>
