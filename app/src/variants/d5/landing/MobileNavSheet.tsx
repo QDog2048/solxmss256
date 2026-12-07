@@ -73,6 +73,17 @@ export default function MobileNavSheet({
                 <Arrow d={arrowRight} />
               </a>
             </li>
+            <li className="border-b border-border">
+              <a
+                href="/blog"
+                aria-current={current?.startsWith("/blog") ? "page" : undefined}
+                onClick={() => onOpenChange(false)}
+                className="flex h-14 items-center justify-between text-[17px] font-medium [font-stretch:112%] text-foreground"
+              >
+                Blog
+                <Arrow d={arrowRight} />
+              </a>
+            </li>
           </ul>
         </nav>
         <nav aria-labelledby="d5-menu-tools" className="pt-5">

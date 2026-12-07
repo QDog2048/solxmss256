@@ -5,7 +5,7 @@ export const NAV = [
   { id: "faq", label: "FAQ" },
 ] as const;
 
-/** Header "Tools" menu (and Tools section of the mobile menu). "Blog" will go next to it, not before it exists. */
+/** Header "Tools" menu (and Tools section of the mobile menu). */
 export const TOOLS = [
   { href: "/tools/quantum-scanner", label: "Quantum scanner", text: "See if a wallet’s public key is already on-chain." },
 ] as const;

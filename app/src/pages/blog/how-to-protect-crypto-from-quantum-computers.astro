@@ -1,0 +1,201 @@
+---
+/**
+ * Article: "How to protect your crypto from quantum computers". Action-first guide across Bitcoin, Ethereum and
+ * Solana. Facts checked on 7 December 2026 against the linked sources (same set as the two other articles).
+ */
+import Article from "@/variants/d5/blog/Article.astro";
+
+const GOOGLE = "https://research.google/blog/safeguarding-cryptocurrency-by-disclosing-quantum-vulnerabilities-responsibly/";
+const BIP360 = "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki";
+const ANZA = "https://www.anza.xyz/blog/solanas-post-quantum-path-in-the-ai-era";
+const WINTERNITZ = "https://github.com/blueshift-gg/solana-winternitz-vault";
+const XMSS = "https://github.com/blueshift-gg/solana-xmss";
+const NIST_PQC = "https://csrc.nist.gov/news/2024/postquantum-cryptography-fips-approved";
+
+const faq = [
+  {
+    q: "How do I protect my crypto from quantum computers?",
+    a: "Keep your public keys off the blockchain where you can, and add a post-quantum signature where you cannot. On Bitcoin, use a fresh address for every receive and move coins off exposed addresses. On Ethereum, keep long-term holdings on an address that has never signed. On Solana, every address is exposed, so hold long-term SOL in a vault that needs a post-quantum signature.",
+  },
+  {
+    q: "Do I need to move my crypto now?",
+    a: "There is no emergency: no quantum computer known today can break wallet keys. But an exposed key cannot be hidden again, and network-wide migrations take years. Moving funds early costs a transaction fee; moving late may mean competing with everyone else, or waiting for a network halt.",
+  },
+  {
+    q: "Does a hardware wallet protect me from quantum computers?",
+    a: "Not on its own. A hardware wallet keeps your private key away from malware. A quantum attack does not steal the private key: it computes it from the public key on the blockchain. What matters is whether that public key is exposed.",
+  },
+  {
+    q: "Is there a quantum-safe crypto wallet?",
+    a: "No wallet makes ordinary Bitcoin, Ethereum or Solana keys quantum safe, because the chains themselves still use elliptic-curve signatures. On Solana, opt-in vaults such as the Winternitz Vault and SafeVaultQ add a hash-based signature to the funds you put in them.",
+  },
+  {
+    q: "Will Bitcoin, Ethereum and Solana upgrade to post-quantum cryptography?",
+    a: "Work is under way at different speeds. Bitcoin has BIP-360, a draft for a new output type that hides public keys. Anza plans to let Solana wallets register post-quantum keys by March 31, 2027. Neither changes anything for your funds today.",
+  },
+];
+
+const sources = [
+  { label: "Google Research, “Safeguarding cryptocurrency by disclosing quantum vulnerabilities responsibly”, 31 March 2026", href: GOOGLE },
+  { label: "NIST, FIPS 203, 204 and 205 approved, 13 August 2024", href: NIST_PQC },
+  { label: "BIP-360, “Pay-to-Merkle-Root (P2MR)”, draft (GitHub, bitcoin/bips)", href: BIP360 },
+  { label: "Anza, “Solana’s post-quantum path in the AI era”, 3 December 2026", href: ANZA },
+  { label: "Blueshift, solana-winternitz-vault (GitHub)", href: WINTERNITZ },
+  { label: "Blueshift, solana-xmss (GitHub)", href: XMSS },
+];
+---
+<Article
+  path="/blog/how-to-protect-crypto-from-quantum-computers"
+  title="How to protect your crypto from quantum computers | SafeVaultQ"
+  description="A step-by-step guide for Bitcoin, Ethereum and Solana holders: keep public keys off-chain, move exposed funds and add a post-quantum signature to your SOL."
+  h1="How to protect your crypto from quantum computers: a step-by-step guide"
+  dek="You cannot upgrade a blockchain on your own, but you can decide which of your keys a future quantum computer could ever see. Seven steps for Bitcoin, Ethereum and Solana holders, in order of what matters most."
+  published="2026-12-07"
+  minutes={10}
+  answer="<strong>Keep your public keys off the blockchain where you can, and add a post-quantum signature where you cannot.</strong> A quantum computer could one day derive a private key from a public key, but not from a hash. On Bitcoin and Ethereum, good address habits keep most keys hidden. On Solana, every address is a public key, so long-term SOL needs a second, post-quantum signature, such as a hash-based vault. No quantum computer can do this today, so there is time to act calmly."
+  takeaways={[
+    "Find out which of your addresses already show their public key. That is the only thing a quantum attack can use.",
+    "Bitcoin: never reuse addresses, and move coins off P2PK, Taproot and reused addresses.",
+    "Ethereum: keep long-term holdings on an address that has never signed, on any EVM chain.",
+    "Solana: hold long-term SOL behind a post-quantum signature, and register with Anza’s key registry once it ships.",
+  ]}
+  toc={[
+    { id: "threat", label: "What you are protecting against" },
+    { id: "steps", label: "Seven steps" },
+    { id: "by-chain", label: "What to do on each chain" },
+    { id: "vault", label: "How a two-key vault works" },
+    { id: "no-help", label: "What does not help" },
+    { id: "when", label: "When to act" },
+  ]}
+  faq={faq}
+  sources={sources}
+  related={{ href: "/blog/is-my-wallet-quantum-vulnerable", title: "Is my wallet quantum vulnerable? How Bitcoin, Ethereum and Solana expose your public key" }}
+  keywords={["how to protect crypto from quantum computers", "quantum safe crypto wallet", "protect bitcoin from quantum computers", "protect solana from quantum", "post-quantum crypto wallet", "quantum resistant wallet", "secure crypto quantum computing"]}
+>
+  <h2 id="threat">What exactly are you protecting against?</h2>
+  <p>
+    Bitcoin, Ethereum and Solana wallets sign with elliptic-curve keys. Turning a private key into a public key is
+    easy; going back is impossible for any computer that exists today. A large quantum computer running Shor’s
+    algorithm could go back. In March 2026, Google Quantum AI estimated that a machine with fewer than 500,000 physical
+    qubits could break the curve used by Bitcoin and Ethereum in a few minutes (<a href={GOOGLE} rel="noopener" target="_blank">Google Research</a>). No such machine exists, and nobody knows
+    when one will.
+  </p>
+  <p>
+    The attack needs one thing: your public key. Where only a hash of the key is on-chain, there is nothing to attack.
+    So protecting your crypto comes down to two moves. Keep public keys hidden where the chain lets you, and where it
+    does not, put a second signature in front of your funds that quantum computers are not known to break, such as a
+    hash-based signature.
+  </p>
+
+  <h2 id="steps">How to protect your crypto, step by step</h2>
+  <h3>1. Find out which of your keys are already public</h3>
+  <p>
+    Start with a list of the addresses that hold real value. For each one, check whether its public key is on-chain.
+    Our <a href="/tools/quantum-scanner">quantum wallet scanner</a> does this for Bitcoin, Ethereum and the main EVM
+    networks, and Solana, from the public address alone. Never paste a seed phrase or a private key into any tool,
+    including ours.
+  </p>
+  <h3>2. Stop reusing Bitcoin addresses</h3>
+  <p>
+    A Bitcoin address shows only a hash of its key until you spend from it. After the first spend, the key is public,
+    and every coin left on that address or sent to it later sits behind it. Use a wallet that creates a new address for
+    every receive, and never send funds back to an address you have spent from.
+  </p>
+  <h3>3. Move bitcoin off exposed addresses</h3>
+  <p>
+    Three kinds of Bitcoin outputs show their key all the time: the earliest pay-to-public-key (P2PK) coins, Taproot
+    addresses starting with <code class="d5-code">bc1p</code>, and any address you have spent from before. Move coins
+    you plan to hold for years to a fresh native SegWit address (<code class="d5-code">bc1q</code>) that has never
+    spent. Its key stays hidden until your next spend.
+  </p>
+  <h3>4. Keep long-term Ethereum holdings on an address that has never signed</h3>
+  <p>
+    An Ethereum address is a hash of its public key, but the first transaction it sends lets anyone recover the key.
+    The same key controls the same address on every EVM chain, so one signature on Base or Arbitrum exposes it on
+    Ethereum too. For cold holdings, use an address that only receives and never signs anything.
+  </p>
+  <h3>5. Watch what you sign off-chain</h3>
+  <p>
+    Some exposures never reach the blockchain. A “sign in with your wallet” prompt, a permit or any signed message
+    reveals your public key to whoever receives it. Sharing an extended public key (xpub) with a portfolio app
+    reveals the public keys of every address in that account. Use a separate wallet for logins and apps, and keep your
+    long-term keys out of them.
+  </p>
+  <h3>6. Put long-term SOL behind a post-quantum signature</h3>
+  <p>
+    Solana is different: the address is the public key, so every Solana wallet is exposed from the day it is created,
+    and moving to a new wallet changes nothing. The protection has to come from a second signature. Two opt-in
+    programs offer one today: the <a href={WINTERNITZ} rel="noopener" target="_blank">Winternitz Vault</a>, which
+    uses a one-time hash-based key and moves the rest of your funds to a new vault after each transfer, and a <a href="/docs">SafeVaultQ vault</a>, which asks for your wallet and a hash-based XMSS signature on every
+    withdrawal. When Anza’s post-quantum key registry ships, planned by March 31, 2027, register the wallets you keep
+    as well (<a href={ANZA} rel="noopener" target="_blank">Anza</a>).
+  </p>
+  <h3>7. Keep each secret separate</h3>
+  <p>
+    A post-quantum key is only as safe as the words it comes from. Write its recovery phrase on paper, keep it apart
+    from your wallet’s seed phrase, and never type either into a website that asks for it. If one leaks, the other
+    should still stand between an attacker and your funds.
+  </p>
+
+  <h2 id="by-chain">What to do on each chain</h2>
+  <div class="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
+    <table class="d5-table">
+      <thead><tr><th scope="col">Chain</th><th scope="col">When the key becomes public</th><th scope="col">What you can do today</th><th scope="col">What is coming</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Bitcoin</th><td>At the first spend; always for P2PK and Taproot</td><td>One address per receive; move coins off exposed addresses</td><td><a class="d5-inlink" href={BIP360} rel="noopener" target="_blank">BIP-360</a>, a draft new output type. Not active.</td></tr>
+        <tr><th scope="row">Ethereum and EVM</th><td>At the first signature, on any EVM chain</td><td>Receive-only addresses for long-term holdings</td><td>No date announced for post-quantum accounts</td></tr>
+        <tr><th scope="row">Solana</th><td>Always: the address is the key</td><td>A post-quantum vault for long-term SOL</td><td><a class="d5-inlink" href={ANZA} rel="noopener" target="_blank">Anza’s key registry</a>, planned by March 31, 2027</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    For the details behind each row, including every Bitcoin address type, read <a href="/blog/is-my-wallet-quantum-vulnerable">Is my wallet quantum vulnerable?</a> For Solana’s plan, read <a href="/blog/is-solana-quantum-safe">Is Solana quantum safe?</a>
+  </p>
+
+  <h2 id="vault">How a two-key vault protects SOL</h2>
+  <p>
+    A SafeVaultQ vault is a program on Solana that holds your SOL and refuses to release it without two signatures.
+    The first is your usual wallet. The second is a hash-based XMSS signature, made in your browser from a separate
+    24-word phrase and checked on-chain by the open-source <a href={XMSS} rel="noopener" target="_blank">solana-xmss</a> library.
+  </p>
+  <ol class="d5-steps">
+    <li><span>You create a vault with your wallet and write down 24 new words. They never leave your browser tab.</span></li>
+    <li><span>You deposit SOL. Anyone can deposit; only you can withdraw.</span></li>
+    <li><span>To withdraw or stake, your 24 words sign the exact action, and your wallet approves it in one popup.</span></li>
+    <li><span>The program rebuilds the message itself, checks both signatures and only then moves the SOL.</span></li>
+  </ol>
+  <p>
+    Someone who breaks your wallet key, with a quantum computer or with malware, still cannot withdraw. Someone who
+    finds your 24 words cannot either. Staked SOL stays under the same two keys, and nobody, including us, can move or
+    freeze your funds.
+  </p>
+  <p>
+    The limits matter as much. Each XMSS key has 248 one-time signatures for ordinary actions; when fewer than 20 are
+    left, the app asks you to renew it, from the same 24 words. The vault holds SOL only, not tokens. It is a beta on Solana mainnet: the code
+    is not audited yet, and a vault accepts at most 100 SOL. Withdrawals cost 0.2%. The <a href="/docs">docs</a> list
+    every fee, every key and what the vault does not protect.
+  </p>
+
+  <h2 id="no-help">What does not protect you</h2>
+  <ul>
+    <li><strong>A hardware wallet alone.</strong> It keeps your private key away from malware. A quantum attack computes the private key from the public one, wherever the private key is stored.</li>
+    <li><strong>A new Solana wallet.</strong> The new address is a public key too. It is exposed from the moment it exists.</li>
+    <li><strong>A longer password or a BIP39 passphrase.</strong> They protect your seed from guessing. They do not hide a public key that is already on-chain.</li>
+    <li><strong>Buying a coin marketed as quantum resistant.</strong> It does nothing for the bitcoin, ether or SOL you hold elsewhere.</li>
+    <li><strong>Waiting for the network to fix it.</strong> Upgrades are coming, but they protect funds only after they ship and, on Solana, only after the network switches away from today’s signatures.</li>
+  </ul>
+
+  <h2 id="when">When should you act?</h2>
+  <p>
+    Nobody knows when a quantum computer will be able to break wallet keys, and the estimates keep moving. Two facts
+    make an early start sensible anyway. An exposed public key cannot be hidden again. And the safe moves listed above
+    cost little today: a transaction fee, a new address, an extra signature. Doing them while nothing is urgent means
+    not doing them in a rush, alongside everyone else, on the day it becomes urgent.
+  </p>
+  <p>
+    Post-quantum signatures are not exotic. NIST approved its first post-quantum standards in August 2024
+    (<a href={NIST_PQC} rel="noopener" target="_blank">NIST</a>), and hash-based signatures, the family SafeVaultQ and
+    the Winternitz Vault use, rely only on hash functions. What is still missing is support in the chains themselves.
+    Until it arrives, the steps above are what you control.
+  </p>
+</Article>

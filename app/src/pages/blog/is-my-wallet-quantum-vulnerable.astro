@@ -1,0 +1,210 @@
+---
+/**
+ * Article: "Is my wallet quantum vulnerable?". Facts checked on 7 December 2026 against the linked sources
+ * (Google Quantum AI March 2026, BIP-360 on GitHub, The Block May 2026, Anza 3 Dec 2026). Address rules match
+ * the scanner's own model (src/variants/d5/scanner).
+ */
+import Article from "@/variants/d5/blog/Article.astro";
+import AddrFigure from "@/variants/d5/blog/AddrFigure.astro";
+
+const GOOGLE = "https://research.google/blog/safeguarding-cryptocurrency-by-disclosing-quantum-vulnerabilities-responsibly/";
+const BIP360 = "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki";
+const P11 = "https://www.theblock.co/news/ecosystems/2026-05-06-project-eleven-warns-quantum-moment-all-at-once-q-day-early-2030-400274";
+const ANZA = "https://www.anza.xyz/blog/solanas-post-quantum-path-in-the-ai-era";
+const YELLOW = "https://ethereum.github.io/yellowpaper/paper.pdf";
+
+const faq = [
+  {
+    q: "Is my crypto wallet vulnerable to quantum computers?",
+    a: "It depends on whether its public key is already on-chain. Bitcoin and Ethereum addresses hide the key behind a hash until you spend or sign. Taproot addresses and every Solana address show it from the start. No quantum computer known today can use an exposed key, but it stays public for good.",
+  },
+  {
+    q: "Does reusing a Bitcoin address expose my public key?",
+    a: "Yes. The first time you spend from a Bitcoin address, its public key appears on-chain. Any coins left on that address, or sent to it later, then sit behind a public key. Using a fresh address for every receive avoids this.",
+  },
+  {
+    q: "Is my Ethereum address exposed if I have never sent a transaction?",
+    a: "No. An Ethereum address is a hash of the public key, so a receive-only address keeps its key hidden. Your first signed transaction, or a signed message such as a wallet login, lets anyone recover the key.",
+  },
+  {
+    q: "Why are Solana addresses always exposed?",
+    a: "On Solana, the wallet address is the Ed25519 public key itself. There is no hash in between, so a wallet is exposed from the moment it exists, even before its first transaction.",
+  },
+  {
+    q: "Is it safe to paste my address into a quantum scanner?",
+    a: "Pasting a public address is safe: it is already public on the blockchain. Never paste a seed phrase or a private key. Our scanner never asks for either, and anyone who does wants your funds.",
+  },
+];
+
+const sources = [
+  { label: "Google Research, “Safeguarding cryptocurrency by disclosing quantum vulnerabilities responsibly”, 31 March 2026", href: GOOGLE },
+  { label: "BIP-360, “Pay-to-Merkle-Root (P2MR)”, draft (GitHub, bitcoin/bips)", href: BIP360 },
+  { label: "The Block, “Project Eleven warns quantum moment could come all at once”, 6 May 2026", href: P11 },
+  { label: "Anza, “Solana’s post-quantum path in the AI era”, 3 December 2026", href: ANZA },
+  { label: "Ethereum yellow paper (address derivation, appendix F)", href: YELLOW },
+];
+---
+<Article
+  path="/blog/is-my-wallet-quantum-vulnerable"
+  title="Is my wallet quantum vulnerable? BTC, ETH and SOL | SafeVaultQ"
+  description="A quantum computer attacks a public key, not an address. See when Bitcoin, Ethereum and Solana wallets expose theirs, and how to check yours safely."
+  h1="Is my wallet quantum vulnerable? How Bitcoin, Ethereum and Solana expose your public key"
+  dek="Whether a quantum computer could one day take your coins depends on one thing: whether your public key is already on the blockchain. Here is how to tell, chain by chain, and what you can do about it."
+  published="2026-12-07"
+  minutes={8}
+  answer="<strong>It depends on your public key, not your address.</strong> A quantum computer could derive a private key from its public key, but not from a hash of it. Bitcoin and Ethereum addresses are hashes, so the key stays hidden until you spend or sign. Taproot addresses and every Solana address show the key from the start. Once a key is on-chain, it stays public for good."
+  takeaways={[
+    "Shor’s algorithm turns an elliptic-curve public key into its private key. A hash gives it nothing to work from.",
+    "Bitcoin: legacy and SegWit addresses expose the key at the first spend; Taproot and the oldest P2PK outputs expose it from the start.",
+    "Ethereum: the first signed transaction or message lets anyone recover the key, on every EVM chain at once.",
+    "Solana: the address is the key, so every wallet is exposed from day one.",
+  ]}
+  toc={[
+    { id: "why", label: "Why the public key matters" },
+    { id: "bitcoin", label: "Bitcoin addresses" },
+    { id: "ethereum", label: "Ethereum and EVM" },
+    { id: "solana", label: "Solana" },
+    { id: "offchain", label: "Exposure off-chain" },
+    { id: "check", label: "How to check yours" },
+    { id: "exposed", label: "If your key is exposed" },
+  ]}
+  faq={faq}
+  sources={sources}
+  related={{ href: "/blog/is-solana-quantum-safe", title: "Is Solana quantum safe? What changes in 2027, and what you can do today" }}
+  keywords={["is my wallet quantum vulnerable", "public key exposed", "quantum computer bitcoin wallet", "which bitcoin addresses are vulnerable to quantum", "address reuse public key", "ethereum public key exposed", "solana address public key", "quantum wallet scanner"]}
+>
+  <h2 id="why">Why the public key is what matters</h2>
+  <p>
+    Bitcoin, Ethereum and Solana wallets all sign with elliptic-curve cryptography. Going from a private key to a
+    public key is easy. Going back is what keeps your funds safe, and it is out of reach for every computer that
+    exists today.
+  </p>
+  <p>
+    A large quantum computer changes that. Shor’s algorithm can solve the elliptic-curve problem and recover a private
+    key from its public key. In March 2026, Google Quantum AI estimated that a machine with fewer than 500,000 physical
+    qubits could do it for Bitcoin’s curve in a few minutes (<a href={GOOGLE} rel="noopener" target="_blank">Google Research</a>). No machine of that size exists yet, and
+    nobody can say when one will.
+  </p>
+  <p>
+    What Shor’s algorithm cannot do is reverse a hash. When only a hash of your public key is on-chain, an attacker
+    has nothing to run it on. So the question for any wallet is simple: is its public key already out in the open?
+  </p>
+  <AddrFigure caption="Taproot is the exception on Bitcoin: its addresses contain a public key." />
+
+  <h2 id="bitcoin">Which Bitcoin addresses are vulnerable to quantum attack?</h2>
+  <p>
+    Bitcoin has several address types, and they expose the key at different moments. You can tell them apart by
+    their first characters.
+  </p>
+  <div class="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
+    <table class="d5-table">
+      <thead><tr><th scope="col">Address type</th><th scope="col">Starts with</th><th scope="col">Public key on-chain</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Pay-to-public-key (P2PK)</th><td>No address, used by the earliest coins</td><td>Always. The output contains the key itself.</td></tr>
+        <tr><th scope="row">Legacy (P2PKH)</th><td><code class="d5-code">1</code></td><td>After the first spend from the address</td></tr>
+        <tr><th scope="row">Script hash (P2SH)</th><td><code class="d5-code">3</code></td><td>After the first spend, with the script</td></tr>
+        <tr><th scope="row">Native SegWit (P2WPKH)</th><td><code class="d5-code">bc1q</code></td><td>After the first spend from the address</td></tr>
+        <tr><th scope="row">Taproot (P2TR)</th><td><code class="d5-code">bc1p</code></td><td>Always. The address encodes a public key.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Does address reuse expose my public key?</h3>
+  <p>
+    Yes, and it is the most common way Bitcoin keys end up public. Spending from an address publishes its key. If coins
+    stay on that address, or are sent to it again later, they now sit behind a public key. Wallets that create a new
+    address for every receive avoid this by design.
+  </p>
+  <h3>How many bitcoins have exposed public keys?</h3>
+  <p>
+    Estimates vary with the method. In May 2026, Project Eleven put the figure at about 6.9 million BTC that could be
+    exposed under certain conditions (<a href={P11} rel="noopener" target="_blank">The Block</a>). Other counts differ, but every serious one runs
+    into the millions.
+  </p>
+  <h3>Is a fresh address safe while I spend from it?</h3>
+  <p>
+    Mostly. When you spend from a hashed address, your public key enters the mempool before the transaction
+    confirms. A fast enough quantum computer could, in theory, derive the key in that window and race your transaction.
+    That attack needs a machine far beyond anything announced, and it only works during those few minutes.
+  </p>
+  <h3>What is BIP-360?</h3>
+  <p>
+    BIP-360 proposes a new Bitcoin output type, Pay-to-Merkle-Root (P2MR), through a soft fork. It works like Taproot
+    without the key-path spend, so the output never carries a public key that could be attacked over the long run (<a href={BIP360} rel="noopener" target="_blank">BIP-360</a>). It is a draft. It is not active on Bitcoin, and
+    there is no date for it.
+  </p>
+
+  <h2 id="ethereum">Is my Ethereum address exposed?</h2>
+  <p>
+    An Ethereum address is the last 20 bytes of the Keccak-256 hash of the public key (<a href={YELLOW} rel="noopener" target="_blank">yellow paper</a>). An address that has only received funds keeps
+    its key hidden. The first transaction it sends changes that: anyone can recover the public key from a signed
+    Ethereum transaction, and every block explorer does it routinely.
+  </p>
+  <p>
+    Two details make Ethereum exposure wider than it looks:
+  </p>
+  <ul>
+    <li><strong>One key, every chain.</strong> The same key controls the same address on Base, Arbitrum, Optimism, Polygon, BNB Chain and every other EVM network. A single signature on any of them exposes the key on all of them.</li>
+    <li><strong>Smart accounts inherit their owners’ risk.</strong> A contract wallet such as a Safe has no key of its own, but its owners sign to use it, which exposes their keys. An account delegated with EIP-7702 keeps its original key in control.</li>
+  </ul>
+
+  <h2 id="solana">Why are Solana addresses always exposed?</h2>
+  <p>
+    On Solana, the address you share is the Ed25519 public key itself. There is no hash in between, so a wallet is
+    exposed from the moment it is created, before it has received or sent anything.
+  </p>
+  <p>
+    Program derived addresses (PDAs) are the exception. They are built to sit off the curve, so no private key exists
+    for them, and there is nothing for a quantum computer to recover. Funds held by a program depend instead on that
+    program’s rules and on whoever can upgrade it. Anza plans to let regular wallets register post-quantum keys by
+    March 31, 2027 (<a href={ANZA} rel="noopener" target="_blank">Anza</a>). We cover that plan, and what it does and
+    does not change, in <a href="/blog/is-solana-quantum-safe">Is Solana quantum safe?</a>
+  </p>
+
+  <h2 id="offchain">Can my key be exposed without a transaction?</h2>
+  <p>
+    Yes. The blockchain is not the only place a public key leaves your wallet. These leave no trace on-chain, so no
+    scanner can see them:
+  </p>
+  <ul>
+    <li><strong>Signed messages.</strong> A “sign in with your wallet” prompt, a permit or any signed message reveals the key to whoever receives it.</li>
+    <li><strong>Extended public keys (xpubs).</strong> Sharing an xpub with a portfolio app reveals the public keys of every address in that account, used or not.</li>
+    <li><strong>The same key elsewhere.</strong> A key reused on another chain or another address is exposed there too.</li>
+  </ul>
+
+  <h2 id="check">How to check if your wallet is quantum vulnerable</h2>
+  <p>
+    You only ever need a public address. Our <a href="/tools/quantum-scanner">quantum wallet scanner</a> reads public
+    chain data for Bitcoin, Ethereum and the main EVM networks, and Solana, and tells you whether the key is on-chain and
+    how much sits behind it.
+  </p>
+  <ol class="d5-steps">
+    <li><span>Copy a receiving address from your wallet. Never a seed phrase, never a private key.</span></li>
+    <li><span>Paste it into the <a class="d5-inlink" href="/tools/quantum-scanner">scanner</a>. The address is not stored.</span></li>
+    <li><span>Read the grade: A for a hidden or protected key, B for an exposed key on an address holding less than $1, F for an exposed key with funds on it.</span></li>
+    <li><span>Repeat for each address that holds funds. Exposure is per key, not per wallet app.</span></li>
+  </ol>
+
+  <h2 id="exposed">What to do if your key is exposed</h2>
+  <p>
+    No quantum computer can use an exposed key today, so there is no reason to panic. There is also no way to hide a
+    key once it is public. What you can do depends on the chain, and our <a href="/blog/how-to-protect-crypto-from-quantum-computers">step-by-step guide</a> covers it in more detail.
+  </p>
+  <ul>
+    <li><strong>Bitcoin.</strong> Move coins from reused, P2PK or Taproot addresses to a fresh SegWit address that has never spent, and do not reuse it. The key stays hidden until your next spend.</li>
+    <li><strong>Ethereum.</strong> An active account cannot hide its key again. For long-term holdings, a fresh address that only receives keeps its key off-chain until it signs.</li>
+    <li><strong>Solana.</strong> Every address is exposed, so moving to a new wallet does not help. Put the SOL you keep behind a post-quantum signature, for example in a vault, and register your wallets with Anza’s registry when it ships.</li>
+  </ul>
+  <p>
+    For SOL, a SafeVaultQ vault asks for two signatures on every withdrawal: your usual wallet, and a hash-based
+    signature made in your browser from a separate 24-word phrase. A quantum computer that breaks your wallet key
+    still cannot withdraw. It is a beta: the code is not audited yet, and a vault holds at most 100 SOL. The <a href="/docs">docs</a> cover how it works and where the protection stops.
+  </p>
+
+  <h2 id="bottom-line">The bottom line</h2>
+  <p>
+    A quantum computer would attack public keys, not addresses. On Bitcoin and Ethereum, you control when your key
+    becomes public, and good habits keep most of it hidden. On Solana, every key is public from the start, so the
+    protection has to come from a second signature that quantum computers are not known to break. Check your addresses
+    once, fix the ones that matter, and you will not have to rush when the timeline gets clearer.
+  </p>
+</Article>

@@ -24,6 +24,7 @@ const network = (import.meta.env.PUBLIC_QV_CLUSTER ?? "localnet") as string;
       <li><a class="d5-footlink" href={`${base}#how`}>How it works</a></li>
       <li><a class="d5-footlink" href="/docs" aria-current={current === "/docs" ? "page" : undefined}>Docs</a></li>
       <li><a class="d5-footlink" href="/docs#limits">What it does not protect</a></li>
+      <li><a class="d5-footlink" href="/blog" aria-current={current?.startsWith("/blog") ? "page" : undefined}>Blog</a></li>
       {TOOLS.map((t) => (
         <li><a class="d5-footlink" href={t.href} aria-current={t.href === current ? "page" : undefined}>{t.label}</a></li>
       ))}

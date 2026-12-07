@@ -34,6 +34,7 @@ const base = current ? "/" : "";
       {NAV.map((n) => <li><a class="d5-navlink" href={`${base}#${n.id}`} data-spy={current ? undefined : n.id}>{n.label}</a></li>)}
       <li><ToolsMenu client:media="(min-width: 768px)" current={current} /></li>
       <li><a class="d5-navlink" href="/docs" aria-current={current === "/docs" ? "page" : undefined}>Docs</a></li>
+      <li><a class="d5-navlink" href="/blog" aria-current={current?.startsWith("/blog") ? "page" : undefined}>Blog</a></li>
     </ul>
     <a href="/app" class={cn(buttonVariants({ size: "default" }), "ml-auto max-[359px]:px-3 md:ml-5")}>Open app</a>
     <MobileNav client:media="(max-width: 767px)" current={current} triggerClass={cn(buttonVariants({ variant: "ghost", size: "icon-lg" }), "-mr-2 ml-1 text-foreground md:hidden")} />

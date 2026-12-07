@@ -1,0 +1,223 @@
+---
+/**
+ * Article: "Is Solana quantum safe?". Facts checked on 7 December 2026 against the linked sources
+ * (Anza 3 Dec 2026, Solana Foundation 27 Apr 2026, Google Quantum AI March 2026, The Block May 2026, NIST).
+ */
+import Article from "@/variants/d5/blog/Article.astro";
+import AddrFigure from "@/variants/d5/blog/AddrFigure.astro";
+
+const ANZA = "https://www.anza.xyz/blog/solanas-post-quantum-path-in-the-ai-era";
+const SF = "https://solana.com/news/quantum-readiness";
+const GOOGLE = "https://research.google/blog/safeguarding-cryptocurrency-by-disclosing-quantum-vulnerabilities-responsibly/";
+const EPRINT = "https://eprint.iacr.org/2026/625";
+const P11 = "https://www.theblock.co/news/ecosystems/2026-05-06-project-eleven-warns-quantum-moment-all-at-once-q-day-early-2030-400274";
+const NIST_PQC = "https://csrc.nist.gov/news/2024/postquantum-cryptography-fips-approved";
+const WINTERNITZ = "https://github.com/blueshift-gg/solana-winternitz-vault";
+const XMSS = "https://github.com/blueshift-gg/solana-xmss";
+
+const faq = [
+  {
+    q: "Is Solana quantum resistant?",
+    a: "Not at the protocol level yet. Every Solana wallet signs with Ed25519, which a large enough quantum computer could break. Anza plans to let wallets register post-quantum keys by March 31, 2027. Until then, only opt-in programs such as vaults add post-quantum signatures, and only for the funds you put in them.",
+  },
+  {
+    q: "Can a quantum computer steal my SOL today?",
+    a: "No. No quantum computer known today can derive an Ed25519 private key, and Anza’s December 2026 post says such a machine does not exist yet. The risk is about the future: your public key is already on-chain, and it will still be there when such a machine arrives.",
+  },
+  {
+    q: "Will my Solana address change after the post-quantum upgrade?",
+    a: "Not under Anza’s plan. A wallet registers a commitment to its post-quantum keys, with a refundable deposit of about 0.0014 SOL, and keeps its address and its funds where they are.",
+  },
+  {
+    q: "What is Falcon, and why did Solana pick it?",
+    a: "Falcon is a lattice-based signature scheme selected by NIST for standardization. Its signatures are small for a post-quantum scheme, 666 bytes at the Falcon-512 level against 64 bytes for Ed25519. Anza and Firedancer both chose it for the network’s own upgrade.",
+  },
+  {
+    q: "Is SafeVaultQ quantum-proof?",
+    a: "No product can honestly promise that. A SafeVaultQ vault adds a hash-based signature to every withdrawal, a kind of cryptography quantum computers are not known to break, and keeps your wallet signature as well. The code is a beta: unaudited, with a 100 SOL cap per vault.",
+  },
+];
+
+const sources = [
+  { label: "Anza, “Solana’s post-quantum path in the AI era”, 3 December 2026", href: ANZA },
+  { label: "Solana Foundation, “Solana’s quantum readiness”, 27 April 2026", href: SF },
+  { label: "Google Research, “Safeguarding cryptocurrency by disclosing quantum vulnerabilities responsibly”, March 2026", href: GOOGLE },
+  { label: "Babbush, Zalcman, Gidney et al., resource estimate for ECDLP-256, IACR ePrint 2026/625", href: EPRINT },
+  { label: "The Block, “Project Eleven warns quantum moment could come all at once”, 6 May 2026", href: P11 },
+  { label: "NIST, FIPS 203, 204 and 205 approved, 13 August 2024", href: NIST_PQC },
+  { label: "Blueshift, solana-winternitz-vault (GitHub)", href: WINTERNITZ },
+  { label: "Blueshift, solana-xmss (GitHub)", href: XMSS },
+];
+---
+<Article
+  path="/blog/is-solana-quantum-safe"
+  title="Is Solana quantum safe? What changes in 2027 | SafeVaultQ"
+  description="Not yet. Every Solana address is an Ed25519 public key that a large quantum computer could break. What Anza plans for 2027, and what you can do today."
+  h1="Is Solana quantum safe? What changes in 2027, and what you can do today"
+  dek="Every Solana wallet relies on one signature scheme that quantum computers are expected to break. Here is where the network stands, what Anza announced in December 2026, and the options you have before it ships."
+  published="2026-12-07"
+  minutes={9}
+  answer="<strong>Not yet.</strong> Every Solana wallet signs with Ed25519, and every Solana address is that Ed25519 public key, so a large enough quantum computer could derive the private key of any wallet. No such machine exists today. Anza plans to let wallets register post-quantum keys by March 31, 2027. Until the network switches, protection for SOL comes from programs you opt into."
+  takeaways={[
+    "A Solana address is a public key, so every wallet is exposed from the day it is created.",
+    "Shor’s algorithm breaks elliptic-curve signatures like Ed25519. Google’s March 2026 estimate for Bitcoin’s curve is under 500,000 physical qubits.",
+    "Anza’s registry links a wallet to post-quantum keys by March 2027, but those keys only take over if the network switches away from Ed25519.",
+    "Today, opt-in vaults add a post-quantum signature to the funds you put in them.",
+  ]}
+  toc={[
+    { id: "today", label: "Is Solana quantum safe today?" },
+    { id: "exposed", label: "Why every address is exposed" },
+    { id: "ed25519", label: "Is Ed25519 quantum resistant?" },
+    { id: "headlines", label: "The 2025 headlines" },
+    { id: "anza", label: "What Anza announced" },
+    { id: "when", label: "When could it happen?" },
+    { id: "protect", label: "How to protect your SOL" },
+  ]}
+  faq={faq}
+  sources={sources}
+  related={{ href: "/blog/is-my-wallet-quantum-vulnerable", title: "Is my wallet quantum vulnerable? Bitcoin, Ethereum and Solana compared" }}
+  keywords={["is solana quantum safe", "solana quantum resistant", "ed25519 quantum", "solana post-quantum", "anza post-quantum key registry", "winternitz vault", "protect sol from quantum computers"]}
+>
+  <h2 id="today">Is Solana quantum safe today?</h2>
+  <p>
+    The short answer is no, and that is true of almost every blockchain in use today. Solana’s security rests on
+    Ed25519, an elliptic-curve signature scheme. Elliptic curves are the kind of cryptography that a large quantum
+    computer is expected to break, using an algorithm published by Peter Shor in 1994.
+  </p>
+  <p>
+    The longer answer depends on time. No quantum computer known today can run that attack, and nobody can say when
+    one will. What makes Solana a special case is not the threat itself, which Bitcoin and Ethereum share, but how
+    much of the network is exposed to it: all of it.
+  </p>
+
+  <h2 id="exposed">Why every Solana address is already exposed</h2>
+  <p>
+    A quantum attack on a wallet starts from its public key. On Bitcoin and Ethereum, an address is a hash of the
+    public key, and the key itself stays hidden until the owner spends or signs. On Solana, there is no hash in
+    between: the address you share is the Ed25519 public key.
+  </p>
+  <AddrFigure caption="A quantum attack needs the public key. On Solana, the address is the public key." />
+  <p>
+    That has a practical consequence. A Bitcoin holder can keep a key out of sight by never reusing an address. A
+    Solana holder cannot. Every wallet, including one that has never sent a transaction, already shows the exact
+    value a quantum attacker would start from. You can see this for any address with our <a href="/tools/quantum-scanner">quantum wallet scanner</a>, which reads only public data.
+  </p>
+
+  <h2 id="ed25519">Is Ed25519 quantum resistant?</h2>
+  <p>
+    No. Ed25519 is fast, compact and safe against today’s computers, but its security comes from the elliptic-curve
+    discrete logarithm problem. Shor’s algorithm solves that problem efficiently on a large enough quantum computer, which
+    would turn a public key back into its private key.
+  </p>
+  <p>
+    How large is large enough? In March 2026, Google Quantum AI published a resource estimate for breaking the
+    256-bit curve used by Bitcoin and Ethereum: about 1,200 to 1,450 logical qubits, which they put at under 500,000
+    physical qubits on a superconducting machine, running for minutes rather than days (<a href={GOOGLE} rel="noopener" target="_blank">Google Research</a>, <a href={EPRINT} rel="noopener" target="_blank">ePrint 2026/625</a>). That paper targets Bitcoin’s curve, not
+    Solana’s, but Ed25519 uses a curve of similar size, and Shor’s algorithm works against both.
+  </p>
+  <p>
+    Hashing a seed phrase or using a hardware wallet does not change this. Those protect the private key from theft
+    on today’s computers. A quantum attack does not steal the private key: it computes it from the public one.
+  </p>
+
+  <h2 id="headlines">What about the “Solana is now quantum resistant” headlines?</h2>
+  <p>
+    In early 2025, several outlets reported that Solana had become quantum resistant. The news behind them was the
+    Solana Winternitz Vault, an open-source program by Blueshift that holds funds behind a hash-based one-time
+    signature (<a href={WINTERNITZ} rel="noopener" target="_blank">GitHub</a>). It is real and useful, but it is a
+    program you opt into, not a change to Solana itself.
+  </p>
+  <p>
+    A Winternitz key can sign only once, so each transfer out closes the vault and sends whatever is left to an
+    account you choose, normally a new vault with a new key. Funds outside such a vault, which means almost all SOL, still depend on Ed25519 alone. The Solana
+    Foundation’s April 2026 post says the same: the vault exists, it is opt-in, and quantum computers are still years
+    away (<a href={SF} rel="noopener" target="_blank">Solana Foundation</a>).
+  </p>
+
+  <h2 id="anza">What Anza announced in December 2026</h2>
+  <p>
+    On December 3, 2026, Anza, the team behind the Agave validator client, published Solana’s post-quantum plan (<a href={ANZA} rel="noopener" target="_blank">Anza</a>). It has two phases.
+  </p>
+  <ul>
+    <li>
+      <strong>Phase 1, securing assets, by March 31, 2027.</strong> A new native program, the post-quantum key
+      registry, lets a wallet link its Ed25519 key to a set of post-quantum public keys. The wallet records a 32-byte
+      commitment and pays a refundable deposit of about 0.0014 SOL. It keeps its address and its funds.
+    </li>
+    <li>
+      <strong>Phase 2, securing the network, by the end of 2027.</strong> Validators move their own cryptography to
+      post-quantum schemes, including a hash-based scheme called Ax for consensus votes.
+    </li>
+  </ul>
+  <p>
+    The prototype uses Falcon-512 for transactions, a lattice-based scheme whose signatures are 666 bytes. Anza and
+    Firedancer chose it independently.
+  </p>
+  <p>
+    Registration does not change how a wallet signs today. Ed25519 keeps authorizing transactions until the network
+    decides it is no longer safe. At that point the chain stops accepting Ed25519, in the worst case after a
+    coordinated halt, and registered wallets sign with their post-quantum keys. A wallet that never registered would have no
+    post-quantum key to fall back on.
+  </p>
+
+  <h2 id="when">When could a quantum computer break a Solana wallet?</h2>
+  <p>
+    Nobody knows, and the estimates keep moving. The table below lists the most recent public positions, with their
+    dates.
+  </p>
+  <div class="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
+    <table class="d5-table">
+      <thead><tr><th scope="col">Source</th><th scope="col">Date</th><th scope="col">What it says</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><a class="d5-inlink" href={GOOGLE} rel="noopener" target="_blank">Google Quantum AI</a></th><td>March 2026</td><td>Under 500,000 physical qubits to break a 256-bit elliptic curve in minutes. No date given.</td></tr>
+        <tr><th scope="row"><a class="d5-inlink" href={P11} rel="noopener" target="_blank">Project Eleven</a></th><td>May 2026</td><td>Q-Day as early as 2030, and more likely than not by 2033.</td></tr>
+        <tr><th scope="row"><a class="d5-inlink" href={SF} rel="noopener" target="_blank">Solana Foundation</a></th><td>April 2026</td><td>A quantum threat is still years away.</td></tr>
+        <tr><th scope="row"><a class="d5-inlink" href={ANZA} rel="noopener" target="_blank">Anza</a></th><td>December 2026</td><td>A practical quantum computer does not exist yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    The useful question is not the year. It is what happens to a key that is already public. A Solana public key
+    cannot be hidden again, so the day a capable machine exists, every wallet that has not moved its funds behind a
+    post-quantum signature is a target at once. Moving early costs little. Moving late may not be possible if the
+    network has to halt first.
+  </p>
+
+  <h2 id="protect">How to protect your SOL from quantum computers today</h2>
+  <p>
+    Nothing needs to happen overnight, but a few steps cost little now and avoid a rush later. If you also hold bitcoin or
+    ether, our <a href="/blog/how-to-protect-crypto-from-quantum-computers">step-by-step guide</a> covers every chain.
+  </p>
+  <ol class="d5-steps">
+    <li><span>Check what is at stake. Every Solana wallet is exposed, so the real question is how much each one holds. The <a class="d5-inlink" href="/tools/quantum-scanner">scanner</a> shows it for any address.</span></li>
+    <li><span>Know your options. The table below compares what exists today and what is planned.</span></li>
+    <li><span>Register when Anza’s registry ships, for the wallets you keep. It is cheap, refundable and does not move your funds.</span></li>
+    <li><span>Keep the 24 words of any post-quantum key apart from your wallet’s seed phrase, so one leak cannot open both.</span></li>
+  </ol>
+  <div class="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
+    <table class="d5-table">
+      <thead><tr><th scope="col">Option</th><th scope="col">Available</th><th scope="col">What protects a transfer</th><th scope="col">Trade-offs</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">A regular wallet</th><td>Today</td><td>Ed25519 only</td><td>Exposed to a future quantum attack.</td></tr>
+        <tr><th scope="row">Winternitz Vault</th><td>Today, opt-in</td><td>A one-time hash-based signature</td><td>Each transfer closes the vault; the rest goes to a new vault and key.</td></tr>
+        <tr><th scope="row">SafeVaultQ vault</th><td>Today, beta</td><td>Your wallet and an XMSS signature from separate 24 words</td><td>SOL only, 100 SOL cap per vault, code not audited yet.</td></tr>
+        <tr><th scope="row">Anza key registry</th><td>Planned by March 31, 2027</td><td>Ed25519 until the network switches, then post-quantum keys</td><td>Protects only after the switch, which may follow a halt.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    A SafeVaultQ vault takes a different route from the registry. Instead of waiting for the network to switch, it
+    asks for two signatures on every withdrawal from the first day: your usual Ed25519 wallet, and a hash-based XMSS
+    signature made in your browser from a separate 24-word phrase. Someone who breaks your wallet key still cannot
+    withdraw, and someone who finds your 24 words cannot either. The signature comes from the open-source <a href={XMSS} rel="noopener" target="_blank">solana-xmss</a> library, and staked SOL keeps the same two-key
+    protection. The <a href="/docs">docs</a> explain the design, the fees and its limits.
+  </p>
+
+  <h2 id="bottom-line">The bottom line</h2>
+  <p>
+    Solana is not quantum safe today, and neither is any wallet that signs only with Ed25519. The threat is not here
+    yet, but every Solana key is already public, so the network’s plan and your own options matter now. Anza’s registry
+    is the long-term fix for the whole network. Until it ships and the switch happens, a post-quantum signature on the
+    SOL you care about most is something you can add yourself.
+  </p>
+</Article>

@@ -1,0 +1,24 @@
+---
+/** The address diagram shared by the articles: what each chain puts on-chain. Rows wrap on small screens. */
+interface Props {
+  caption: string;
+}
+const rows = [
+  ["bitcoin", "hash(pk)", "key hidden until first spend"],
+  ["ethereum", "keccak(pk)", "key public after first signature"],
+  ["solana", "pk", "key public from day one"],
+];
+---
+<figure class="d5-figure">
+  <div class="d5-addr" role="table" aria-label="What each chain puts on-chain">
+    <p class="c" role="row"><span role="cell">// what an attacker can read on-chain</span></p>
+    {rows.map(([chain, f, note]) => (
+      <p role="row">
+        <span role="cell" class="d5-addr-chain">{chain}</span>
+        <span role="cell" class="d5-addr-f">addr <span class="k">=</span> {f}</span>
+        <span role="cell" class="c d5-addr-note">// {note}</span>
+      </p>
+    ))}
+  </div>
+  <figcaption>{Astro.props.caption}</figcaption>
+</figure>

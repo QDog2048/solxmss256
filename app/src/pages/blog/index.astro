@@ -1,0 +1,66 @@
+---
+/** Blog index: one entry per article, newest first. */
+import Layout from "@/variants/d5/Layout.astro";
+import SiteHeader from "@/variants/d5/site/SiteHeader.astro";
+import SiteFooter from "@/variants/d5/site/SiteFooter.astro";
+
+const PATH = "/blog";
+const site = "https://safevaultq.com";
+const posts = [
+  {
+    href: "/blog/how-to-protect-crypto-from-quantum-computers",
+    title: "How to protect your crypto from quantum computers: a step-by-step guide",
+    text: "Seven steps for Bitcoin, Ethereum and Solana holders: keep public keys off-chain, move exposed funds and add a post-quantum signature to your SOL.",
+    date: "2026-12-07",
+  },
+  {
+    href: "/blog/is-solana-quantum-safe",
+    title: "Is Solana quantum safe? What changes in 2027, and what you can do today",
+    text: "Every Solana address is an Ed25519 public key. Where the network stands, what Anza announced in December 2026, and the options you have before it ships.",
+    date: "2026-12-07",
+  },
+  {
+    href: "/blog/is-my-wallet-quantum-vulnerable",
+    title: "Is my wallet quantum vulnerable? How Bitcoin, Ethereum and Solana expose your public key",
+    text: "A quantum computer attacks a public key, not an address. When each chain exposes yours, and how to check it safely.",
+    date: "2026-12-07",
+  },
+];
+const fmt = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name: "SafeVaultQ blog",
+    url: `${site}${PATH}`,
+    blogPost: posts.map((p) => ({ "@type": "BlogPosting", headline: p.title, url: `${site}${p.href}`, datePublished: p.date })),
+  },
+];
+---
+<Layout
+  title="Blog: quantum risk for crypto wallets | SafeVaultQ"
+  description="Plain answers about quantum computers and crypto wallets: which keys are exposed, what Solana is doing about it and how to protect your SOL."
+  path={PATH}
+  jsonLd={jsonLd}
+>
+  <SiteHeader current={PATH} />
+  <main id="main" tabindex="-1" class="outline-none">
+    <section class="d5-wrap pt-32 pb-20 md:pt-40 md:pb-28">
+      <p class="d5-tag text-muted-foreground">[ Blog ]</p>
+      <h1 class="d5-display mt-5 max-w-[16ch] text-[clamp(2.4rem,5vw,4.2rem)]!">Quantum risk, in plain words</h1>
+      <p class="d5-lead mt-6 max-w-[56ch] text-muted-foreground">Which wallet keys are already public, what Solana plans to do about it, and what you can do today. Every claim links to its source.</p>
+      <ul class="mt-14 max-w-[72ch] border-t border-border md:mt-20">
+        {posts.map((p) => (
+          <li class="border-b border-border">
+            <a href={p.href} class="group block py-8 md:py-10">
+              <time class="d5-tag text-faint" datetime={p.date}>[ {fmt(p.date)} ]</time>
+              <h2 class="d5-title mt-3 text-[1.6rem] text-foreground group-hover:underline group-hover:decoration-[color-mix(in_oklch,var(--acid)_70%,transparent)] group-hover:underline-offset-4 md:text-[2rem]">{p.title}</h2>
+              <p class="mt-3 text-[16px] leading-[1.6] text-muted-foreground">{p.text}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </main>
+  <SiteFooter current={PATH} />
+</Layout>

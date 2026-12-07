@@ -942,3 +942,186 @@
     animation: none;
   }
 }
+
+/* ------------------------------------------------------------------ blog */
+@layer components {
+  /* answer first: the box a reader (or a search engine) can quote on its own */
+  .d5-answer {
+    border-left: 2px solid var(--acid);
+    padding: 4px 0 4px 24px;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--foreground);
+    text-wrap: pretty;
+  }
+  .d5-answer-h {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--faint);
+    margin-bottom: 8px;
+  }
+  .d5-answer .d5-bullets {
+    color: var(--muted-foreground);
+    font-size: 16px;
+  }
+  .d5-article {
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+  .d5-article > * + * {
+    margin-top: 1.1em;
+  }
+  .d5-article h2 {
+    margin-top: 2.6em;
+    scroll-margin-top: 7rem;
+    font-size: clamp(1.6rem, 2.6vw, 2rem);
+    font-stretch: 116%;
+    font-weight: 440;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+    color: var(--foreground);
+    text-wrap: balance;
+  }
+  .d5-article h2:first-child {
+    margin-top: 0;
+  }
+  .d5-article h3 {
+    margin-top: 1.9em;
+    font-size: 1.2rem;
+    font-stretch: 112%;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    color: var(--foreground);
+  }
+  .d5-article h2 + p,
+  .d5-article h3 + p {
+    margin-top: 0.6em;
+  }
+  .d5-article strong {
+    font-weight: 500;
+    color: var(--foreground);
+  }
+  .d5-article a:not([class]) {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklch, var(--acid) 70%, transparent);
+    text-underline-offset: 3px;
+  }
+  .d5-article ul:not([class]) {
+    display: grid;
+    gap: 10px;
+  }
+  .d5-article ul:not([class]) > li {
+    position: relative;
+    padding-left: 22px;
+  }
+  .d5-article ul:not([class]) > li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.75em;
+    width: 6px;
+    height: 6px;
+    background: var(--acid);
+  }
+  .d5-article .d5-table {
+    font-size: 15px;
+  }
+  .d5-article .d5-table td {
+    color: var(--muted-foreground);
+  }
+  /* the one diagram per article: a few lines of pseudo-code, large, in the mono face */
+  .d5-figure {
+    margin-block: 2.2em;
+    border: 1px solid var(--border);
+    background: color-mix(in oklch, var(--card) 70%, transparent);
+  }
+  .d5-figure pre {
+    margin: 0;
+    padding: 22px 24px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-variant-ligatures: none;
+    font-size: clamp(13px, 1.6vw, 16px);
+    line-height: 1.8;
+    color: var(--foreground);
+  }
+  .d5-figure .k {
+    color: var(--acid);
+  }
+  .d5-figure .c {
+    color: var(--faint);
+  }
+  .d5-figure figcaption {
+    border-top: 1px solid var(--border);
+    padding: 12px 24px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--faint);
+  }
+  .d5-next {
+    border: 1px solid color-mix(in oklch, var(--acid) 40%, transparent);
+    padding: 28px;
+  }
+  .d5-sources {
+    counter-reset: src;
+    display: grid;
+    gap: 8px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--muted-foreground);
+  }
+  .d5-sources > li {
+    counter-increment: src;
+    display: grid;
+    grid-template-columns: 32px 1fr;
+  }
+  .d5-sources > li::before {
+    content: counter(src);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--faint);
+  }
+}
+@layer components {
+  .d5-addr {
+    padding: 22px 24px;
+    font-family: var(--font-mono);
+    font-variant-ligatures: none;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--foreground);
+  }
+  .d5-addr > p {
+    display: grid;
+    grid-template-columns: 9ch 18ch 1fr;
+    column-gap: 2ch;
+  }
+  .d5-addr > p.c {
+    display: block;
+  }
+  .d5-addr .k {
+    color: var(--acid);
+  }
+  .d5-addr-chain,
+  .d5-addr-f {
+    white-space: nowrap;
+  }
+  .d5-addr .c {
+    color: var(--faint);
+  }
+  @media (max-width: 639px) {
+    .d5-addr > p {
+      grid-template-columns: 9ch 1fr;
+      margin-top: 10px;
+    }
+    .d5-addr-note {
+      grid-column: 1 / -1;
+      line-height: 1.5;
+    }
+  }
+}
