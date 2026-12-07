@@ -28,6 +28,7 @@ Key facts:
 
 ## Articles
 
+- [How to protect your Solana wallet from drainers](https://safevaultq.com/blog/how-to-protect-solana-wallet-from-drainers): how drainers empty Solana wallets with one signature (transfers, token delegates, account takeovers), seven habits that stop most of them, what to do after a drain, and how a two-key vault keeps SOL out of reach
 - [How to protect your crypto from quantum computers: a step-by-step guide](https://safevaultq.com/blog/how-to-protect-crypto-from-quantum-computers): seven steps for Bitcoin, Ethereum and Solana holders, what to do on each chain, how a two-key vault protects SOL and what does not help
 - [Is Solana quantum safe? What changes in 2027, and what you can do today](https://safevaultq.com/blog/is-solana-quantum-safe): Ed25519 exposure, the Winternitz Vault, Anza's post-quantum key registry (December 2026) and the options for SOL holders
 - [Is my wallet quantum vulnerable? How Bitcoin, Ethereum and Solana expose your public key](https://safevaultq.com/blog/is-my-wallet-quantum-vulnerable): when each chain reveals a public key, address types, off-chain exposure and how to check an address

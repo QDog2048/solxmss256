@@ -1,0 +1,193 @@
+---
+/**
+ * Article: "How to protect your Solana wallet from drainers". Follows the landing's new angle (2026-12-07): the second
+ * key stops a stolen wallet key today; quantum comes second. Facts checked on 7 December 2026 against the linked
+ * sources. Vault claims checked against the program: with the wallet key alone, no withdraw, close, stake, unstake or
+ * rescue action is possible (all need an XMSS signature).
+ */
+import Article from "@/variants/d5/blog/Article.astro";
+
+const SCAMSNIFFER = "https://drops.scamsniffer.io/scam-sniffer-2025-crypto-phishing-losses-fall-83-to-84-million/";
+const PHANTOM_MALICIOUS = "https://help.phantom.com/hc/en-us/articles/39776532231571";
+const PHANTOM_SCAMMED = "https://help.phantom.com/hc/en-us/articles/5487893286291-I-was-scammed";
+const XMSS = "https://github.com/blueshift-gg/solana-xmss";
+
+const faq = [
+  {
+    q: "What is a wallet drainer?",
+    a: "A wallet drainer is a phishing kit: a fake or hacked website that asks your wallet to sign a transaction or a permission that hands your assets to the attacker. It does not need your seed phrase. One signature is enough.",
+  },
+  {
+    q: "Can a drainer take my SOL if I never share my seed phrase?",
+    a: "Yes. On Solana, a single signed transaction can transfer your SOL and tokens, give a delegate the right to spend a token, or reassign your wallet account to a program the attacker controls. That is why reading what you sign matters as much as hiding your seed phrase.",
+  },
+  {
+    q: "Does a hardware wallet protect me from drainers?",
+    a: "Only in part. A hardware wallet keeps your private key away from malware, but it signs whatever you approve. If you approve a drainer’s transaction on a Ledger, it goes through like any other.",
+  },
+  {
+    q: "How do I revoke token approvals on Solana?",
+    a: "Phantom points to Famous Fox’s Revoker and its “Revoke all” option for Solana, and to Revoke.cash for Ethereum and other EVM networks. Disconnecting a site in your wallet’s settings does not remove spending permissions on its own.",
+  },
+  {
+    q: "Can drained crypto be recovered?",
+    a: "Rarely. Wallets cannot reverse blockchain transactions, and Phantom says it cannot freeze or recover stolen funds. Report the theft, move what is left to a new wallet, and ignore anyone who offers to recover your crypto for a fee: that is a second scam.",
+  },
+];
+
+const sources = [
+  { label: "Scam Sniffer, “Scam Sniffer 2025: Crypto Phishing Losses Fall 83% to $84 Million”, 3 January 2026", href: SCAMSNIFFER },
+  { label: "Phantom Help Center, “This account might be malicious”", href: PHANTOM_MALICIOUS },
+  { label: "Phantom Help Center, “I was scammed or my wallet was drained. What can I do?”", href: PHANTOM_SCAMMED },
+  { label: "Blueshift, solana-xmss (GitHub)", href: XMSS },
+];
+---
+<Article
+  path="/blog/how-to-protect-solana-wallet-from-drainers"
+  title="How to protect your Solana wallet from drainers | SafeVaultQ"
+  description="How wallet drainers empty Solana wallets with one signature, seven habits that stop most of them, and how a second key keeps your savings out of reach."
+  h1="How to protect your Solana wallet from drainers"
+  dek="A drainer does not need your seed phrase. It needs one signature. How the attacks work on Solana, the habits that stop most of them, and how to keep your savings safe even when one gets through."
+  published="2026-12-07"
+  minutes={9}
+  answer="<strong>Never sign what you cannot read, and keep your savings behind a key your everyday wallet does not hold.</strong> A drainer is a fake or hacked site that gets your wallet to approve one malicious transaction. Check every domain, read every preview, use a separate wallet for new apps and revoke old permissions. Then put the SOL you want to keep in a vault that also needs a second signature from 24 separate words: a drained wallet key alone cannot move it."
+  takeaways={[
+    "Drainers trick you into signing; they rarely need your seed phrase.",
+    "On Solana, one signature can move your funds, grant a token delegate or hand your whole account to the attacker’s program.",
+    "Habits stop most attacks: exact domains, careful previews, a burner wallet for new apps, regular revokes.",
+    "A second key stops the rest for the SOL in a vault: a signature from your wallet is not enough to withdraw.",
+  ]}
+  toc={[
+    { id: "what", label: "What a drainer is" },
+    { id: "solana", label: "How drainers work on Solana" },
+    { id: "habits", label: "Seven habits that stop most drainers" },
+    { id: "second-key", label: "A second key for your savings" },
+    { id: "compare", label: "What each attack gets" },
+    { id: "drained", label: "If you have been drained" },
+  ]}
+  faq={faq}
+  sources={sources}
+  related={{ href: "/blog/how-to-protect-crypto-from-quantum-computers", title: "How to protect your crypto from quantum computers: a step-by-step guide" }}
+  keywords={["wallet drainer", "solana wallet drainer", "how to protect wallet from drainer", "crypto drainer protection", "what is a wallet drainer", "revoke solana token approvals", "solana phishing"]}
+>
+  <h2 id="what">What is a wallet drainer?</h2>
+  <p>
+    A wallet drainer is a phishing kit. It sits behind a lookalike site, a hacked page of a real project, a fake mint,
+    an airdrop link or a search ad. When you connect your wallet, it builds a transaction that sends your assets to the
+    attacker, wraps it in something that looks routine, and asks you to approve it. Your private key never leaves your
+    wallet. It does not need to: your signature is enough.
+  </p>
+  <p>
+    It is a large business. Scam Sniffer counted $83.85 million stolen through drainer phishing in 2025 from 106,106
+    victims, down from $494 million in 2024, and that counts Ethereum and other EVM chains only: Solana is not in the total
+    (<a href={SCAMSNIFFER} rel="noopener" target="_blank">Scam Sniffer</a>). Its outlook is blunt: as old
+    drainers exit, new ones fill the gap.
+  </p>
+
+  <h2 id="solana">How drainers work on Solana</h2>
+  <p>
+    A Solana transaction can bundle many instructions, and a wallet popup shows a summary of them. Drainers use
+    three kinds of instructions:
+  </p>
+  <ul>
+    <li><strong>Direct transfers.</strong> Your SOL, tokens and NFTs are sent to the attacker in the same transaction you think is a mint or a claim.</li>
+    <li><strong>Token delegates.</strong> An approval lets another address spend a token from your account later, long after you have closed the tab.</li>
+    <li><strong>Account takeovers.</strong> The transaction reassigns your wallet account to a program the attacker controls, or turns it into a nonce account they control. Nothing seems to move when you sign, and afterwards SOL held in the account may be out of reach (<a href={PHANTOM_MALICIOUS} rel="noopener" target="_blank">Phantom</a>).</li>
+  </ul>
+  <p>
+    Wallets simulate transactions and warn about known drainers, and those warnings stop a lot. But blocklists are
+    always one step behind new sites, and a takeover moves no funds at the moment you sign, so a preview that only
+    lists balance changes looks harmless. The warning is a safety net, not a guarantee.
+  </p>
+
+  <h2 id="habits">Seven habits that stop most drainers</h2>
+  <h3>1. Reach every app through a bookmark</h3>
+  <p>
+    Drainers live on lookalike domains and on links: replies under a project’s posts, direct messages, “support”
+    accounts, ads above the real result in search. Save the sites you use as bookmarks and open them from there. Treat
+    any link that reaches you as suspect, however official it looks.
+  </p>
+  <h3>2. Read the preview before you approve</h3>
+  <p>
+    Check what leaves your wallet, not only what you are promised. Stop if the preview shows more assets leaving than
+    you expect, a change of account owner, a new delegate, or a warning that the transaction could not be simulated.
+    A real app works the same tomorrow; a drainer depends on you clicking now.
+  </p>
+  <h3>3. Use a burner wallet for anything new</h3>
+  <p>
+    Keep one wallet for mints, airdrops, games and apps you are trying, funded with what you are ready to lose. Keep
+    the wallet that holds your savings for the few apps you trust. A drainer that catches the burner gets the burner.
+  </p>
+  <h3>4. Revoke old permissions</h3>
+  <p>
+    Token delegates stay after you disconnect a site. Disconnecting does not revoke them. For Solana, Phantom points to
+    Famous Fox’s Revoker; for EVM chains, to Revoke.cash (<a href={PHANTOM_SCAMMED} rel="noopener" target="_blank">Phantom</a>). Do it after any session you are unsure about.
+  </p>
+  <h3>5. Never type a seed phrase into a website</h3>
+  <p>
+    No wallet, app or support agent needs your seed phrase. A page that asks for it to “verify”, “sync” or “unlock” a
+    wallet is a drainer with the shortcut built in. The same goes for any recovery phrase, including a vault’s.
+  </p>
+  <h3>6. Keep your device clean</h3>
+  <p>
+    Some theft never involves a website: a fake wallet extension, a cracked app or a clipboard stealer. Install
+    wallets only from their official pages, keep few extensions, and do not keep seed phrases in screenshots, notes or
+    cloud files.
+  </p>
+  <h3>7. Keep savings behind a second key</h3>
+  <p>
+    The first six habits lower the odds. None of them help after the one bad click. For the SOL you plan to keep, the
+    reliable fix is structural: hold it where your everyday wallet signature is not enough to move it.
+  </p>
+
+  <h2 id="second-key">A second key for your savings</h2>
+  <p>
+    A <a href="/docs">SafeVaultQ vault</a> is a program on Solana that holds your SOL and asks for two signatures
+    before anything leaves: your usual wallet, and a signature made in your browser from 24 separate words. Your
+    wallet never sees those words. The program checks both on-chain, with the open-source <a href={XMSS} rel="noopener" target="_blank">solana-xmss</a> library.
+  </p>
+  <ol class="d5-steps">
+    <li><span>A drainer gets your wallet to sign: it has one of the two keys. Withdrawing, staking, unstaking and closing the vault all need the second.</span></li>
+    <li><span>Your wallet’s seed phrase leaks: same result. The thief can sign as your wallet, not with your 24 words.</span></li>
+    <li><span>The drainer takes over the wallet account itself: the vault still needs both keys. With a rescue phrase set up beforehand, you move the vault to a new wallet after 7 days, and the thief cannot cancel or speed that up.</span></li>
+  </ol>
+  <p>
+    The second key is hash-based, so the same design also holds if quantum computers one day break wallet keys. That
+    is a long-term reason to choose it. The drainer is the reason that applies today.
+  </p>
+  <p>
+    It has limits, and they matter. Only SOL inside the vault is protected: what stays in your wallet, including
+    tokens and NFTs, is exposed as before. A fake site that asks for your 24 words, or malware on the computer where you
+    type them, can get both keys, so type them only in the app at safevaultq.com. The vault is a beta on Solana
+    mainnet: the code is not audited yet, and each vault accepts at most 100 SOL. The <a href="/docs">docs</a> list
+    every fee and every limit.
+  </p>
+
+  <h2 id="compare">What each attack gets</h2>
+  <div class="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
+    <table class="d5-table">
+      <thead><tr><th scope="col">What happens</th><th scope="col">SOL in your wallet</th><th scope="col">SOL in a two-key vault</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">You sign a drainer’s transfer</th><td>Gone</td><td>Stays: the transfer needs your 24 words too</td></tr>
+        <tr><th scope="row">You approve a token delegate</th><td>Tokens can be spent later</td><td>Not affected: the vault holds SOL and needs both keys</td></tr>
+        <tr><th scope="row">Your wallet account is taken over</th><td>May be out of reach</td><td>Stays; a rescue phrase moves the vault to a new wallet</td></tr>
+        <tr><th scope="row">Your wallet seed phrase leaks</th><td>Gone</td><td>Stays: the thief has one key of two</td></tr>
+        <tr><th scope="row">You type your 24 words on a fake site</th><td>Not affected</td><td>At risk if the site also gets your wallet</td></tr>
+        <tr><th scope="row">Malware on the computer you use</th><td>At risk</td><td>At risk if it catches your 24 words</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="drained">What to do if you have been drained</h2>
+  <ol class="d5-steps">
+    <li><span>Stop signing anything with that wallet, and disconnect the sites you used.</span></li>
+    <li><span>Revoke token permissions, then check the account on Solscan: if its owner is no longer the System Program, the wallet itself has been taken over (<a href={PHANTOM_MALICIOUS} rel="noopener" target="_blank">Phantom</a>).</span></li>
+    <li><span>Create a new wallet with a new seed phrase and move whatever you can still reach. Do not send SOL to the old account to pay fees.</span></li>
+    <li><span>Report the theft, for example on Chainabuse and to the police, as Phantom recommends.</span></li>
+    <li><span>Ignore anyone who offers to recover your funds for a fee. Wallets cannot reverse transactions, and these offers are scams too.</span></li>
+  </ol>
+  <p>
+    If you held SOL in a vault, it is still there. Withdraw it with both keys to the new wallet, or use your rescue
+    phrase if the old wallet no longer works.
+  </p>
+</Article>
