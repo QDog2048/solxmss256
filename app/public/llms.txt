@@ -2,7 +2,9 @@
 
 > SafeVaultQ is a non-custodial vault for SOL on Solana mainnet. Every withdrawal, stake and unstake needs two signatures: the owner's usual Ed25519 wallet and a hash-based post-quantum signature (XMSS) made from a separate 24-word phrase. It is a beta: the code is not audited, and each vault accepts at most 100 SOL.
 
-Why a second key: on Solana, an address is an Ed25519 public key. A large enough quantum computer could derive the private key from it. No such computer exists today and nobody knows when one will. Hash-based signatures rely only on hash functions, which quantum computers are not known to break.
+What the second key stops today: a wallet drainer, a leaked wallet seed or a stolen wallet key gives a thief the wallet signature only. Withdrawals, stakes and unstakes also need the signature from the separate 24 words, so SOL inside the vault does not move. It does not protect SOL left in the wallet, a fake site that asks for the 24 words, or malware on the computer where they are typed.
+
+Why that key is hash-based: on Solana, an address is an Ed25519 public key. A large enough quantum computer could derive the private key from it. No such computer exists today and nobody knows when one will. Hash-based signatures rely only on hash functions, which quantum computers are not known to break.
 
 Key facts:
 

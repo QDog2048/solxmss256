@@ -14,7 +14,11 @@ export const TOOLS = [
 export const FAQ: { q: string; a: string }[] = [
   {
     q: "What does the vault not protect?",
-    a: "Solana itself still runs on Ed25519: validators, consensus and your wallet outside the vault. A bug in our program could lose funds, and the XMSS library we use is not audited. A fake site that asks for your phrase can take everything. A lost phrase cannot be replaced.",
+    a: "SOL left in your wallet, outside the vault. A fake site that asks for your 24 words, or malware on the computer where you type them: either can get both keys. Solana itself, which still runs on Ed25519. And bugs: our program and the XMSS library it uses are not audited.",
+  },
+  {
+    q: "Does it stop wallet drainers?",
+    a: "For SOL inside the vault, yes. A drainer gets your wallet to sign, but every withdrawal, stake and unstake also needs a signature from your 24 words, which your wallet never sees. Only type them in the SafeVaultQ app at safevaultq.com, never on another site.",
   },
   {
     q: "Why a separate phrase instead of my wallet?",
@@ -30,7 +34,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Can anyone recover my funds?",
-    a: "No. Nobody holds a copy of your phrase, including us. Without both your wallet and the phrase, the funds stay in the vault.",
+    a: "We cannot: nobody holds a copy of your phrase, including us. You can set up an optional rescue phrase from the vault settings. It moves the vault to a new wallet after 7 days, and your 24 words can cancel it during that time.",
   },
   {
     q: "Where is my phrase kept while I use the app?",

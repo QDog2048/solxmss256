@@ -11,9 +11,9 @@ import { WALLETS } from "@/variants/d5/landing/logos.ts";
 import { buttonVariants } from "@/variants/d5/ui/button.tsx";
 import { cn } from "cn";
 
-const title = "Two keys for every SOL withdrawal | SafeVaultQ";
+const title = "A stolen wallet key can’t empty your SOL vault | SafeVaultQ";
 const description =
-  "Keep your SOL in a vault that needs your wallet and a post-quantum signature from a separate 24-word phrase for every withdrawal.";
+  "Keep your SOL in a vault that needs your wallet and a second, hash-based key from 24 separate words for every withdrawal. A drainer or a leaked seed gets the first key, not the second.";
 const faqLd = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -24,8 +24,8 @@ const f = (o: object) => JSON.stringify(o);
 const nb = " ";
 
 const benefits = [
-  { viz: "converge", alt: "A white wallet signature and a chartreuse post-quantum signature reach a gate, which opens and lets funds out.", tag: `[ 2 / 2 signatures ]`, title: "Two signatures, every time", text: "Your wallet signs, then your post-quantum key signs. Funds move only when both check out." },
-  { viz: "hash", alt: "A grid of hash bits refreshing from left to right.", tag: "[ XMSS · hash-based ]", title: "Built on hashes, not curves", text: "The second signature rests on hash functions. Shor’s algorithm, which breaks Ed25519, does not apply." },
+  { viz: "converge", alt: "A white wallet signature and a chartreuse post-quantum signature reach a gate, which opens and lets funds out.", tag: `[ 2 / 2 signatures ]`, title: "Two signatures, every time", text: "Your wallet signs, then your 24-word key signs. A transaction a drainer tricks you into signing has only the first." },
+  { viz: "hash", alt: "A grid of hash bits refreshing from left to right.", tag: "[ XMSS · hash-based ]", title: "Built on hashes, not curves", text: "The second key rests on hash functions. Shor’s algorithm, which would break Ed25519 wallet keys, does not apply." },
   { viz: "stake", alt: "Eight stake slots: four delegated stacks grow with rewards, four are free.", tag: `[ up to 8${nb}stakes ]`, title: "Stake without leaving", text: "Delegate from inside the vault. Commission is taken on rewards only, never on your capital." },
   { viz: "memory", alt: "24 points of a phrase inside a countdown ring; when it runs out, the points clear.", tag: `[ locks after 15${nb}min idle ]`, title: "The phrase stays in this tab", text: "It lives in memory and clears when you lock, close the tab or go idle." },
 ] as const;
@@ -38,9 +38,9 @@ const steps = [
 ];
 
 const scenarios = [
-  { viz: "leak", alt: "Only the wallet signature reaches the vault. It stays closed and the funds do not move.", outcome: "stay", tag: "Outcome · funds stay", title: "Your wallet key leaks", text: "The thief can sign as your wallet, but not with your post-quantum key. Nothing leaves the vault. Withdraw with both keys to a new wallet." },
+  { viz: "leak", alt: "Only the wallet signature reaches the vault. It stays closed and the funds do not move.", outcome: "stay", tag: "Outcome · funds stay", title: "A drainer or a leaked seed", text: "You signed a malicious transaction, or your wallet’s seed phrase leaked. The thief has your wallet, not your 24 words, so nothing leaves the vault. Withdraw with both keys to a new wallet." },
   { viz: "quantum", alt: "An elliptic curve breaks apart while the hash tree beside it stays whole and keeps signing.", outcome: "stay", tag: "Outcome · funds stay", title: "A quantum computer breaks Ed25519", text: "Wallet signatures can be forged. Withdrawals still need a hash-based signature that Shor’s algorithm cannot forge. Solana itself would still be exposed." },
-  { viz: "lost", alt: "The key tree fades out point by point around a closed vault with no way out.", outcome: "locked", tag: "Outcome · funds locked", title: "You lose your recovery phrase", text: "Nobody can sign for the vault anymore, including us. The funds stay locked for good. Keep two paper copies." },
+  { viz: "lost", alt: "The key tree fades out point by point around a closed vault with no way out.", outcome: "locked", tag: "Outcome · locked without a rescue phrase", title: "You lose your 24 words", text: "Nobody can sign for the vault, including us. With a rescue phrase set up beforehand, the vault moves to a new wallet after 7 days. Without one, the funds stay locked for good." },
 ] as const;
 
 const stats = [
@@ -69,12 +69,12 @@ const btnGhost = cn(buttonVariants({ size: "lg", variant: "outline" }), "max-[35
         <div class="d5-hero relative">
           <p class="d5-tag d5-in text-muted-foreground" style="--d:0ms">[ For SOL holders ]</p>
           <h1 class="d5-display mt-5">
-            <span class="d5-line"><span style="--d:70ms">Your SOL needs</span></span>{" "}
-            <span class="d5-line"><span style="--d:150ms">two keys</span></span>{" "}
-            <span class="d5-line"><span style="--d:230ms">to leave</span></span>
+            <span class="d5-line"><span style="--d:70ms">A stolen key</span></span>{" "}
+            <span class="d5-line"><span style="--d:150ms">can’t empty</span></span>{" "}
+            <span class="d5-line"><span style="--d:230ms">your vault</span></span>
           </h1>
           <p class="d5-in d5-lead mt-6 max-w-[34ch] text-muted-foreground" style="--d:340ms">
-            Every withdrawal needs your wallet signature and a hash-based signature made from a separate 24-word phrase.
+            Every withdrawal needs your wallet and a second signature from 24 words your wallet never sees. A drainer, a leaked seed or, one day, a quantum computer gets the first key, not the second.
           </p>
           <div class="d5-in mt-9 flex flex-wrap items-center gap-2.5 sm:gap-3" style="--d:420ms">
             <a href="/app" class={btn}>Open app</a>
